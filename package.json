@@ -1,0 +1,22 @@
+{
+  "name": "alltalk",
+  "version": "1.0.0",
+  "description": "AllTalk, no bite: Multi-messenger sidebar desktop app",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "electron",
+    "messenger",
+    "sidebar",
+    "alltalk"
+  ],
+  "author": "Szymon Świć",
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "^45.7.0"
+  }
+}
