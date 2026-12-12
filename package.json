@@ -14,7 +14,7 @@
     "alltalk"
   ],
   "author": "Szymon Świć",
-  "license": "MIT",
+  "license": "AGPL-3.0",
   "type": "commonjs",
   "devDependencies": {
     "electron": "^45.7.0"
