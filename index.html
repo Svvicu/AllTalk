@@ -2,6 +2,10 @@
 <html lang="pl">
   <head>
     <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' 'unsafe-inline' https: data: blob:;"
+    />
     <title>AllTalk</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
@@ -118,25 +122,21 @@
       ></webview>
       <webview
         id="whatsapp"
-        style="display: none"
         src="https://web.whatsapp.com"
         partition="persist:whatsapp"
       ></webview>
       <webview
         id="instagram"
-        style="display: none"
         src="https://www.instagram.com/direct/inbox/"
         partition="persist:instagram"
       ></webview>
       <webview
         id="discord"
-        style="display: none"
         src="https://discord.com/app"
         partition="persist:discord"
       ></webview>
       <webview
         id="telegram"
-        style="display: none"
         src="https://web.telegram.org"
         partition="persist:telegram"
       ></webview>
@@ -169,114 +169,127 @@
           <div class="filter-tabs">
             <button
               class="filter-tab active"
+              id="tab-filter-all"
               onclick="filterNotifs('all', this)"
             >
-              Wszystkie <span>6</span>
+              Wszystkie <span id="count-all">6</span>
             </button>
-            <button class="filter-tab" onclick="filterNotifs('unread', this)">
-              Nieprzeczytane <span>3</span>
+            <button
+              class="filter-tab"
+              id="tab-filter-unread"
+              onclick="filterNotifs('unread', this)"
+            >
+              Nieprzeczytane <span id="count-unread">3</span>
             </button>
-            <button class="filter-tab" onclick="filterNotifs('read', this)">
-              Przeczytane <span>3</span>
+            <button
+              class="filter-tab"
+              id="tab-filter-read"
+              onclick="filterNotifs('read', this)"
+            >
+              Przeczytane <span id="count-read">3</span>
             </button>
           </div>
 
           <div id="notif-list">
             <div class="notif-section-title" id="section-unread">
-              Nieprzeczytane 3
+              Nieprzeczytane <span id="section-unread-count">3</span>
             </div>
 
-            <div
-              class="notif-card unread"
-              data-status="unread"
-              onclick="openChat('messenger')"
-            >
-              <div class="notif-info">
-                <h4>Kuba Zieliński</h4>
-                <p>Kuba: Dasz znać do piątku?</p>
+            <div id="unread-cards">
+              <div
+                class="notif-card unread"
+                data-status="unread"
+                onclick="openChat('messenger')"
+              >
+                <div class="notif-info">
+                  <h4>Kuba Zieliński</h4>
+                  <p>Kuba: Dasz znać do piątku?</p>
+                </div>
+                <div class="notif-meta">
+                  <div class="notif-service-tag">Messenger</div>
+                  <div>Dziś, 11:42</div>
+                </div>
               </div>
-              <div class="notif-meta">
-                <div class="notif-service-tag">Messenger</div>
-                <div>Dziś, 11:42</div>
-              </div>
-            </div>
 
-            <div
-              class="notif-card unread"
-              data-status="unread"
-              onclick="openChat('messenger')"
-            >
-              <div class="notif-info">
-                <h4>Ekipa na weekend</h4>
-                <p>Ania: Ja się piszę</p>
+              <div
+                class="notif-card unread"
+                data-status="unread"
+                onclick="openChat('messenger')"
+              >
+                <div class="notif-info">
+                  <h4>Ekipa na weekend</h4>
+                  <p>Ania: Ja się piszę</p>
+                </div>
+                <div class="notif-meta">
+                  <div class="notif-service-tag">Messenger</div>
+                  <div>Dziś, 10:16</div>
+                </div>
               </div>
-              <div class="notif-meta">
-                <div class="notif-service-tag">Messenger</div>
-                <div>Dziś, 10:16</div>
-              </div>
-            </div>
 
-            <div
-              class="notif-card unread"
-              data-status="unread"
-              onclick="openChat('instagram')"
-            >
-              <div class="notif-info">
-                <h4>Kasia Nowak</h4>
-                <p>Kasia: XDDDDDD</p>
-              </div>
-              <div class="notif-meta">
-                <div class="notif-service-tag">Instagram</div>
-                <div>Dziś, 09:03</div>
+              <div
+                class="notif-card unread"
+                data-status="unread"
+                onclick="openChat('instagram')"
+              >
+                <div class="notif-info">
+                  <h4>Kasia Nowak</h4>
+                  <p>Kasia: XDDDDDD</p>
+                </div>
+                <div class="notif-meta">
+                  <div class="notif-service-tag">Instagram</div>
+                  <div>Dziś, 09:03</div>
+                </div>
               </div>
             </div>
 
             <div class="notif-section-title" id="section-read">
-              Przeczytane 3
+              Przeczytane <span id="section-read-count">3</span>
             </div>
 
-            <div
-              class="notif-card"
-              data-status="read"
-              onclick="openChat('whatsapp')"
-            >
-              <div class="notif-info">
-                <h4>Rodzinka</h4>
-                <p>Paweł: Obiad o 14</p>
+            <div id="read-cards">
+              <div
+                class="notif-card"
+                data-status="read"
+                onclick="openChat('whatsapp')"
+              >
+                <div class="notif-info">
+                  <h4>Rodzinka</h4>
+                  <p>Paweł: Obiad o 14</p>
+                </div>
+                <div class="notif-meta">
+                  <div class="notif-service-tag">WhatsApp</div>
+                  <div>Wczoraj, 16:08</div>
+                </div>
               </div>
-              <div class="notif-meta">
-                <div class="notif-service-tag">WhatsApp</div>
-                <div>Wczoraj, 16:08</div>
-              </div>
-            </div>
 
-            <div
-              class="notif-card"
-              data-status="read"
-              onclick="openChat('whatsapp')"
-            >
-              <div class="notif-info">
-                <h4>Ania Mysińska</h4>
-                <p>Ania: Hejka, pamiętasz co trzeba było przynieść na jutro?</p>
+              <div
+                class="notif-card"
+                data-status="read"
+                onclick="openChat('whatsapp')"
+              >
+                <div class="notif-info">
+                  <h4>Ania Mysińska</h4>
+                  <p>Ania: Hejka, pamiętasz co trzeba było przynieść na jutro?</p>
+                </div>
+                <div class="notif-meta">
+                  <div class="notif-service-tag">WhatsApp</div>
+                  <div>Wczoraj, 13:24</div>
+                </div>
               </div>
-              <div class="notif-meta">
-                <div class="notif-service-tag">WhatsApp</div>
-                <div>Wczoraj, 13:24</div>
-              </div>
-            </div>
 
-            <div
-              class="notif-card"
-              data-status="read"
-              onclick="openChat('instagram')"
-            >
-              <div class="notif-info">
-                <h4>Michael421</h4>
-                <p>Michael421: Awesome video dude!!!!</p>
-              </div>
-              <div class="notif-meta">
-                <div class="notif-service-tag">Instagram</div>
-                <div>Wczoraj, 09:41</div>
+              <div
+                class="notif-card"
+                data-status="read"
+                onclick="openChat('instagram')"
+              >
+                <div class="notif-info">
+                  <h4>Michael421</h4>
+                  <p>Michael421: Awesome video dude!!!!</p>
+                </div>
+                <div class="notif-meta">
+                  <div class="notif-service-tag">Instagram</div>
+                  <div>Wczoraj, 09:41</div>
+                </div>
               </div>
             </div>
           </div>
@@ -621,12 +634,146 @@
     </main>
 
     <script>
+      const { shell } = require('electron');
+
       let activeChatId = 'messenger';
       let activeView = 'chat'; // 'chat' | 'notifications' | 'settings' | 'empty'
       let igDmOnlyEnabled = true;
-      let lockedReelUrl = null;
+      let isGlobalMuted = false;
+      let currentNotifFilter = 'all';
 
       const SERVICE_ORDER = ['messenger', 'whatsapp', 'instagram', 'discord', 'telegram'];
+      const SERVICE_LABELS = {
+        messenger: 'Messenger',
+        whatsapp: 'WhatsApp',
+        instagram: 'Instagram',
+        discord: 'Discord',
+        telegram: 'Telegram',
+      };
+
+      const ALLOWED_SERVICE_HOSTS = [
+        'messenger.com',
+        'www.messenger.com',
+        'web.whatsapp.com',
+        'whatsapp.com',
+        'instagram.com',
+        'www.instagram.com',
+        'discord.com',
+        'web.telegram.org',
+        'telegram.org',
+      ];
+
+      const serviceUnreadCounts = {
+        messenger: 2,
+        whatsapp: 0,
+        instagram: 1,
+        discord: 0,
+        telegram: 0,
+      };
+
+      function isExternalUrl(rawUrl) {
+        if (!rawUrl || typeof rawUrl !== 'string') return false;
+        try {
+          const parsed = new URL(rawUrl);
+          if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+            return false;
+          }
+          return !ALLOWED_SERVICE_HOSTS.some(
+            (host) => parsed.hostname === host || parsed.hostname.endsWith('.' + host)
+          );
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function openInSystemBrowser(rawUrl) {
+        if (!rawUrl || typeof rawUrl !== 'string') return;
+        try {
+          const parsed = new URL(rawUrl);
+          if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+            shell.openExternal(rawUrl).catch(() => {});
+          }
+        } catch (_) {}
+      }
+
+      function escapeHtml(text) {
+        return String(text || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatNowTime() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        return `Dziś, ${hh}:${mm}`;
+      }
+
+      function refreshNotifCounters() {
+        let totalUnread = 0;
+
+        for (const id of SERVICE_ORDER) {
+          const count = serviceUnreadCounts[id] || 0;
+          totalUnread += count;
+          const badge = document.getElementById('badge-' + id);
+          if (badge) {
+            badge.textContent = String(count);
+            badge.style.display = count > 0 ? 'inline-block' : 'none';
+          }
+        }
+
+        const totalBadge = document.getElementById('badge-total');
+        if (totalBadge) {
+          totalBadge.textContent = String(totalUnread);
+          totalBadge.style.display = totalUnread > 0 ? 'inline-block' : 'none';
+        }
+
+        const unreadCards = document.querySelectorAll('#notif-list .notif-card[data-status="unread"]').length;
+        const readCards = document.querySelectorAll('#notif-list .notif-card[data-status="read"]').length;
+        const allCards = unreadCards + readCards;
+
+        const countAll = document.getElementById('count-all');
+        const countUnread = document.getElementById('count-unread');
+        const countRead = document.getElementById('count-read');
+        const secUnreadCount = document.getElementById('section-unread-count');
+        const secReadCount = document.getElementById('section-read-count');
+
+        if (countAll) countAll.textContent = String(allCards);
+        if (countUnread) countUnread.textContent = String(unreadCards);
+        if (countRead) countRead.textContent = String(readCards);
+        if (secUnreadCount) secUnreadCount.textContent = String(unreadCards);
+        if (secReadCount) secReadCount.textContent = String(readCards);
+      }
+
+      function addIncomingNotification(serviceId, title, body) {
+        if (!SERVICE_LABELS[serviceId]) return;
+
+        serviceUnreadCounts[serviceId] = (serviceUnreadCounts[serviceId] || 0) + 1;
+
+        const unreadContainer = document.getElementById('unread-cards');
+        if (unreadContainer) {
+          const card = document.createElement('div');
+          card.className = 'notif-card unread';
+          card.dataset.status = 'unread';
+          card.onclick = () => openChat(serviceId);
+          card.innerHTML = `
+            <div class="notif-info">
+              <h4>${escapeHtml(title || SERVICE_LABELS[serviceId])}</h4>
+              <p>${escapeHtml(body || 'Nowa wiadomość')}</p>
+            </div>
+            <div class="notif-meta">
+              <div class="notif-service-tag">${escapeHtml(SERVICE_LABELS[serviceId])}</div>
+              <div>${formatNowTime()}</div>
+            </div>
+          `;
+          unreadContainer.prepend(card);
+        }
+
+        refreshNotifCounters();
+        applyCurrentNotifFilter();
+      }
 
       function getEnabledServices() {
         return SERVICE_ORDER.filter((id) => {
@@ -647,7 +794,6 @@
 
         document.querySelectorAll('webview').forEach((wv) => {
           wv.classList.remove('active');
-          wv.style.display = 'none';
         });
         document
           .querySelectorAll('.icon-btn')
@@ -655,7 +801,6 @@
 
         const activeWebview = document.getElementById(id);
         if (activeWebview) {
-          activeWebview.style.display = 'flex';
           activeWebview.classList.add('active');
         }
         const activeBtn = document.getElementById('btn-' + id);
@@ -671,7 +816,6 @@
 
         document.querySelectorAll('webview').forEach((wv) => {
           wv.classList.remove('active');
-          wv.style.display = 'none';
         });
         document
           .querySelectorAll('.icon-btn')
@@ -708,7 +852,6 @@
 
         document.querySelectorAll('webview').forEach((wv) => {
           wv.classList.remove('active');
-          wv.style.display = 'none';
         });
 
         document
@@ -719,6 +862,7 @@
         if (overlayId === 'notifications-view') {
           activeView = 'notifications';
           document.getElementById('btn-notifications')?.classList.add('active');
+          refreshNotifCounters();
         } else if (overlayId === 'settings-view') {
           activeView = 'settings';
           document.getElementById('btn-settings')?.classList.add('active');
@@ -795,26 +939,22 @@
       }
 
       function toggleMute(btn) {
-        const isMuted = btn.classList.toggle('muted');
+        isGlobalMuted = btn.classList.toggle('muted');
         document.querySelectorAll('webview').forEach((wv) => {
           if (typeof wv.setAudioMuted === 'function') {
-            wv.setAudioMuted(isMuted);
+            wv.setAudioMuted(isGlobalMuted);
           }
         });
       }
 
-      function filterNotifs(status, tabBtn) {
-        document
-          .querySelectorAll('.filter-tab')
-          .forEach((t) => t.classList.remove('active'));
-        tabBtn.classList.add('active');
-
+      function applyCurrentNotifFilter() {
+        const status = currentNotifFilter;
         document.getElementById('section-unread').style.display =
           status === 'all' || status === 'unread' ? 'block' : 'none';
         document.getElementById('section-read').style.display =
           status === 'all' || status === 'read' ? 'block' : 'none';
 
-        document.querySelectorAll('.notif-card').forEach((card) => {
+        document.querySelectorAll('#notif-list .notif-card').forEach((card) => {
           if (status === 'all' || card.dataset.status === status) {
             card.style.display = 'flex';
           } else {
@@ -823,8 +963,56 @@
         });
       }
 
+      function filterNotifs(status, tabBtn) {
+        currentNotifFilter = status;
+        document
+          .querySelectorAll('.filter-tab')
+          .forEach((t) => t.classList.remove('active'));
+        if (tabBtn) {
+          tabBtn.classList.add('active');
+        }
+        applyCurrentNotifFilter();
+      }
+
+      // Obsługa powiadomień (z preload.js), wyciszenia oraz linków zewnętrznych dla każdego <webview>
+      document.querySelectorAll('webview').forEach((wv) => {
+        wv.addEventListener('ipc-message', (event) => {
+          if (event.channel === 'alltalk-notification') {
+            const payload = (event.args && event.args[0]) || {};
+            addIncomingNotification(wv.id, payload.title, payload.body);
+          } else if (event.channel === 'alltalk-open-external') {
+            const targetUrl = event.args && event.args[0];
+            if (targetUrl) {
+              openInSystemBrowser(targetUrl);
+            }
+          }
+        });
+
+        wv.addEventListener('new-window', (e) => {
+          e.preventDefault();
+          if (e.url) {
+            openInSystemBrowser(e.url);
+          }
+        });
+
+        wv.addEventListener('will-navigate', (e) => {
+          if (e.url && isExternalUrl(e.url)) {
+            e.preventDefault();
+            openInSystemBrowser(e.url);
+          }
+        });
+
+        wv.addEventListener('dom-ready', () => {
+          if (typeof wv.setAudioMuted === 'function') {
+            wv.setAudioMuted(isGlobalMuted);
+          }
+        });
+      });
+
       // --- IZOLACJA WIDOKU WIADOMOŚCI INSTAGRAM DIRECT ---
       const igWebview = document.getElementById('instagram');
+      let lockedReelUrl = null;
+      let lastKnownUrl = null;
 
       function isReelUrl(url) {
         return url.includes('/reel/') || url.includes('/reels/');
@@ -837,125 +1025,243 @@
           igWebview
             .executeJavaScript(
               `
-          (() => {
-            const isReelView = () =>
-              window.location.pathname.includes('/reel/') ||
-              window.location.pathname.includes('/reels/');
+            (() => {
+              const isReelView = () =>
+                window.location.pathname.includes('/reel/') ||
+                window.location.pathname.includes('/reels/');
 
-            const enforceIgRules = () => {
-              // 1. Ukrycie głównego lewego paska nawigacyjnego Instagrama (zostawiając listę rozmów Direct)
-              const navLink = document.querySelector('a[href="/"], a[href^="/?"], a[href="/reels/"]');
-              if (navLink) {
-                let el = navLink.parentElement;
-                while (el && el !== document.body) {
-                  const rect = el.getBoundingClientRect();
-                  const style = window.getComputedStyle(el);
-                  if (
-                    (style.position === 'fixed' || rect.left === 0) &&
-                    rect.height > window.innerHeight * 0.8 &&
-                    rect.width > 50 &&
-                    rect.width < 360
-                  ) {
-                    el.style.setProperty('display', 'none', 'important');
-                    break;
-                  }
-                  el = el.parentElement;
-                }
-              }
-
-              // Usunięcie pustego lewego marginesu po ukrytym menu
-              document.querySelectorAll('div, main, section').forEach(node => {
-                const s = window.getComputedStyle(node);
-                const ml = parseInt(s.marginLeft, 10);
-                const pl = parseInt(s.paddingLeft, 10);
-                if (ml === 72 || ml === 244 || ml === 335) {
-                  node.style.setProperty('margin-left', '0px', 'important');
-                }
-                if (pl === 72 || pl === 244) {
-                  node.style.setProperty('padding-left', '0px', 'important');
-                }
-              });
-
-              // 2. Zablokowanie scrollowania i ukrycie przycisków strzałek w widoku rolki
-              if (isReelView()) {
-                document.documentElement.style.setProperty('overflow', 'hidden', 'important');
-                document.body.style.setProperty('overflow', 'hidden', 'important');
-
-                document.querySelectorAll('video').forEach(video => {
-                  let parent = video.parentElement;
-                  while (parent && parent !== document.body) {
-                    const style = window.getComputedStyle(parent);
-                    if (
-                      style.overflowY === 'scroll' ||
-                      style.overflowY === 'auto' ||
-                      (style.scrollSnapType && style.scrollSnapType !== 'none')
-                    ) {
-                      parent.style.setProperty('overflow-y', 'hidden', 'important');
-                      parent.style.setProperty('scroll-snap-type', 'none', 'important');
-                      parent.scrollTop = 0;
+              if (!window.__alltalkLastClickedEl) {
+                window.__alltalkLastClickedEl = null;
+                document.addEventListener(
+                  'click',
+                  (e) => {
+                    const video =
+                      e.target.closest('video') ||
+                      e.target.closest('article, div[role="dialog"], section')?.querySelector('video');
+                    if (video) {
+                      window.__alltalkLastClickedEl = video;
                     }
-                    parent = parent.parentElement;
-                  }
-                });
-
-                document.querySelectorAll('button, div[role="button"]').forEach(btn => {
-                  const label = (btn.getAttribute('aria-label') || '').toLowerCase();
-                  const svgLabel = (btn.querySelector('svg')?.getAttribute('aria-label') || '').toLowerCase();
-                  const combinedLabel = label + ' ' + svgLabel;
-
-                  const isNavArrowLabel =
-                    combinedLabel.includes('następn') ||
-                    combinedLabel.includes('poprzedn') ||
-                    combinedLabel.includes('next') ||
-                    combinedLabel.includes('previous') ||
-                    combinedLabel.includes('w górę') ||
-                    combinedLabel.includes('w dół') ||
-                    combinedLabel.includes('scroll');
-
-                  const rect = btn.getBoundingClientRect();
-                  const isRightEdgeCircleBtn =
-                    rect.width >= 36 &&
-                    rect.width <= 64 &&
-                    Math.abs(rect.width - rect.height) <= 4 &&
-                    rect.right > window.innerWidth - 100 &&
-                    rect.top > window.innerHeight * 0.25 &&
-                    rect.bottom < window.innerHeight * 0.75 &&
-                    btn.querySelector('svg');
-
-                  if (isNavArrowLabel || isRightEdgeCircleBtn) {
-                    btn.style.setProperty('display', 'none', 'important');
-                  }
-                });
-              } else {
-                document.documentElement.style.removeProperty('overflow');
-                document.body.style.removeProperty('overflow');
+                  },
+                  true
+                );
               }
-            };
 
-            enforceIgRules();
-            if (!window.__alltalkIgObserver) {
-              window.__alltalkIgObserver = new MutationObserver(enforceIgRules);
-              window.__alltalkIgObserver.observe(document.body, { childList: true, subtree: true });
-            }
-          })();
-        `,
+              if (!window.__alltalkReelScrollGuardInstalled) {
+                window.__alltalkReelScrollGuardInstalled = true;
+
+                const isInsideComments = (target) => {
+                  if (!target || !(target instanceof Element)) return false;
+
+                  const commentContainer = target.closest(
+                    '[role="dialog"], [aria-label*="komentarz" i], [aria-label*="comment" i], [aria-label*="Komentarze" i], [aria-label*="Comments" i]'
+                  );
+                  if (commentContainer) return true;
+
+                  let el = target;
+                  while (el && el !== document.body && el !== document.documentElement) {
+                    if (el.contains(document.querySelector('video'))) {
+                      el = el.parentElement;
+                      continue;
+                    }
+                    const style = window.getComputedStyle(el);
+                    const canScrollY =
+                      (style.overflowY === 'auto' || style.overflowY === 'scroll') &&
+                      el.scrollHeight > el.clientHeight + 2;
+                    if (canScrollY) {
+                      return true;
+                    }
+                    el = el.parentElement;
+                  }
+
+                  return false;
+                };
+
+                const blockWheelOrTouch = (e) => {
+                  if (!isReelView()) return;
+                  if (isInsideComments(e.target)) {
+                    return;
+                  }
+                  if (e.cancelable) {
+                    e.preventDefault();
+                  }
+                  e.stopPropagation();
+                };
+
+                window.addEventListener('wheel', blockWheelOrTouch, { passive: false, capture: true });
+                window.addEventListener('touchmove', blockWheelOrTouch, { passive: false, capture: true });
+              }
+
+              const getActiveReelVideo = () => {
+                const videos = Array.from(document.querySelectorAll('video'));
+                if (!videos.length) return null;
+
+                if (
+                  window.__alltalkLastClickedEl &&
+                  document.contains(window.__alltalkLastClickedEl)
+                ) {
+                  const rect = window.__alltalkLastClickedEl.getBoundingClientRect();
+                  const visible =
+                    rect.height > 0 &&
+                    rect.width > 0 &&
+                    rect.bottom > 0 &&
+                    rect.top < window.innerHeight;
+                  if (visible) return window.__alltalkLastClickedEl;
+                }
+
+                const playingVisible = videos.find((v) => {
+                  const rect = v.getBoundingClientRect();
+                  const inView =
+                    rect.height > 0 &&
+                    rect.top < window.innerHeight &&
+                    rect.bottom > 0;
+                  return inView && !v.paused;
+                });
+                if (playingVisible) return playingVisible;
+
+                let bestVideo = null;
+                let bestArea = 0;
+
+                for (const v of videos) {
+                  const rect = v.getBoundingClientRect();
+                  const visibleW = Math.max(
+                    0,
+                    Math.min(rect.right, window.innerWidth) - Math.max(rect.left, 0)
+                  );
+                  const visibleH = Math.max(
+                    0,
+                    Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0)
+                  );
+                  const area = visibleW * visibleH;
+                  if (area > bestArea) {
+                    bestArea = area;
+                    bestVideo = v;
+                  }
+                }
+
+                return bestVideo;
+              };
+
+              const lockScrollAroundVideo = (video) => {
+                if (!video) return;
+
+                let parent = video.parentElement;
+                while (parent && parent !== document.body && parent !== document.documentElement) {
+                  const style = window.getComputedStyle(parent);
+                  const isScrollable =
+                    style.overflowY === 'scroll' ||
+                    style.overflowY === 'auto' ||
+                    (style.scrollSnapType && style.scrollSnapType !== 'none');
+
+                  if (isScrollable) {
+                    parent.style.setProperty('overflow-y', 'hidden', 'important');
+                    parent.style.setProperty('scroll-snap-type', 'none', 'important');
+                    parent.style.setProperty('overscroll-behavior', 'none', 'important');
+                  }
+                  parent = parent.parentElement;
+                }
+              };
+
+              const enforceIgRules = () => {
+                const navLink = document.querySelector('a[href="/"], a[href^="/?"], a[href="/reels/"]');
+                if (navLink) {
+                  let el = navLink.parentElement;
+                  while (el && el !== document.body) {
+                    const rect = el.getBoundingClientRect();
+                    const style = window.getComputedStyle(el);
+                    if (
+                      (style.position === 'fixed' || rect.left === 0) &&
+                      rect.height > window.innerHeight * 0.8 &&
+                      rect.width > 50 &&
+                      rect.width < 360
+                    ) {
+                      el.style.setProperty('display', 'none', 'important');
+                      break;
+                    }
+                    el = el.parentElement;
+                  }
+                }
+
+                document.querySelectorAll('div, main, section').forEach((node) => {
+                  const s = window.getComputedStyle(node);
+                  const ml = parseInt(s.marginLeft, 10);
+                  const pl = parseInt(s.paddingLeft, 10);
+                  if (ml === 72 || ml === 244 || ml === 335) {
+                    node.style.setProperty('margin-left', '0px', 'important');
+                  }
+                  if (pl === 72 || pl === 244) {
+                    node.style.setProperty('padding-left', '0px', 'important');
+                  }
+                });
+
+                if (isReelView()) {
+                  document.documentElement.style.setProperty('overflow', 'hidden', 'important');
+                  document.body.style.setProperty('overflow', 'hidden', 'important');
+
+                  const activeVideo = getActiveReelVideo();
+                  lockScrollAroundVideo(activeVideo);
+
+                  document.querySelectorAll('button, div[role="button"]').forEach((btn) => {
+                    const label = (btn.getAttribute('aria-label') || '').toLowerCase();
+                    const svgLabel = (btn.querySelector('svg')?.getAttribute('aria-label') || '').toLowerCase();
+                    const combinedLabel = label + ' ' + svgLabel;
+
+                    const isNavArrowLabel =
+                      combinedLabel.includes('następny') ||
+                      combinedLabel.includes('poprzedni') ||
+                      combinedLabel.includes('next') ||
+                      combinedLabel.includes('previous') ||
+                      combinedLabel.includes('w górę') ||
+                      combinedLabel.includes('w dół') ||
+                      combinedLabel.includes('scroll');
+
+                    const rect = btn.getBoundingClientRect();
+                    const isRightEdgeCircleBtn =
+                      rect.width >= 36 &&
+                      rect.width <= 64 &&
+                      Math.abs(rect.width - rect.height) <= 4 &&
+                      rect.right > window.innerWidth - 100 &&
+                      rect.top > window.innerHeight * 0.25 &&
+                      rect.bottom < window.innerHeight * 0.75 &&
+                      btn.querySelector('svg');
+
+                    if (isNavArrowLabel || isRightEdgeCircleBtn) {
+                      btn.style.setProperty('display', 'none', 'important');
+                    }
+                  });
+                } else {
+                  document.documentElement.style.removeProperty('overflow');
+                  document.body.style.removeProperty('overflow');
+                }
+              };
+
+              enforceIgRules();
+              setTimeout(enforceIgRules, 150);
+              setTimeout(enforceIgRules, 500);
+
+              if (!window.__alltalkIgObserver) {
+                window.__alltalkIgObserver = new MutationObserver(() => {
+                  clearTimeout(window.__alltalkIgDebounce);
+                  window.__alltalkIgDebounce = setTimeout(enforceIgRules, 100);
+                });
+                window.__alltalkIgObserver.observe(document.body, { childList: true, subtree: true });
+              }
+            })();
+          `,
             )
             .catch(() => {});
 
-          // 3. Kontrola adresu URL
           const currentUrl = igWebview.getURL();
           if (!currentUrl) return;
 
           const cleanCurrentUrl = currentUrl.split('?')[0];
+          const urlChanged = cleanCurrentUrl !== lastKnownUrl;
+          lastKnownUrl = cleanCurrentUrl;
 
           if (currentUrl.includes('/direct/')) {
             lockedReelUrl = null;
           } else if (isReelUrl(cleanCurrentUrl)) {
-            if (!lockedReelUrl) {
+            if (!lockedReelUrl || urlChanged) {
               lockedReelUrl = cleanCurrentUrl;
-            } else if (cleanCurrentUrl !== lockedReelUrl) {
-              igWebview.loadURL(lockedReelUrl);
-              return;
             }
           }
 
@@ -978,6 +1284,7 @@
       function toggleInstagramDmOnly(isEnabled) {
         igDmOnlyEnabled = isEnabled;
         lockedReelUrl = null;
+        lastKnownUrl = null;
         if (!igWebview) return;
         igWebview.reload();
       }
