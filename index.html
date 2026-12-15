@@ -16,7 +16,12 @@
           onclick="openChat('messenger')"
           title="Messenger"
         >
-          💬 <span class="badge" id="badge-messenger">2</span>
+          <img
+            src="images/Messenger_icon.png"
+            alt="Messenger"
+            class="service-icon"
+          />
+          <span class="badge" id="badge-messenger">2</span>
         </div>
         <div
           class="icon-btn"
@@ -24,7 +29,11 @@
           onclick="openChat('whatsapp')"
           title="WhatsApp"
         >
-          📞
+          <img
+            src="images/Whatsapp_icon.png"
+            alt="WhatsApp"
+            class="service-icon"
+          />
           <span class="badge" id="badge-whatsapp" style="display: none">0</span>
         </div>
         <div
@@ -33,7 +42,12 @@
           onclick="openChat('instagram')"
           title="Instagram"
         >
-          📷 <span class="badge" id="badge-instagram">1</span>
+          <img
+            src="images/Instagram_icon.png"
+            alt="Instagram"
+            class="service-icon"
+          />
+          <span class="badge" id="badge-instagram">1</span>
         </div>
         <div
           class="icon-btn hidden"
@@ -41,7 +55,11 @@
           onclick="openChat('discord')"
           title="Discord"
         >
-          🎮
+          <img
+            src="images/Discord_icon.png"
+            alt="Discord"
+            class="service-icon"
+          />
           <span class="badge" id="badge-discord" style="display: none">0</span>
         </div>
         <div
@@ -50,7 +68,11 @@
           onclick="openChat('telegram')"
           title="Telegram"
         >
-          ✈️
+          <img
+            src="images/Telegram_icon.png"
+            alt="Telegram"
+            class="service-icon"
+          />
           <span class="badge" id="badge-telegram" style="display: none">0</span>
         </div>
       </div>
@@ -63,7 +85,8 @@
           onclick="openOverlay('notifications-view')"
           title="Powiadomienia"
         >
-          🔔 <span class="badge" id="badge-total">3</span>
+          <span class="ui-icon icon-bell"></span>
+          <span class="badge" id="badge-total">3</span>
         </div>
         <div
           class="icon-btn"
@@ -71,7 +94,7 @@
           onclick="toggleMute(this)"
           title="Wycisz powiadomienia"
         >
-          🔊
+          <span class="ui-icon icon-volume"></span>
         </div>
         <div
           class="icon-btn"
@@ -79,7 +102,7 @@
           onclick="openOverlay('settings-view')"
           title="Ustawienia"
         >
-          ⚙️
+          <span class="ui-icon icon-settings"></span>
         </div>
       </div>
     </aside>
@@ -118,6 +141,20 @@
         partition="persist:telegram"
       ></webview>
 
+      <!-- EKRAN STARTOWY (BRAK WŁĄCZONYCH SERWISÓW) -->
+      <section id="empty-state-view" class="overlay-view">
+        <div class="empty-state-container">
+          <h1>Brak włączonych serwisów</h1>
+          <p>
+            Wygląda na to, że wszystkie komunikatory są obecnie wyłączone. Włącz
+            wybrany serwis w ustawieniach, aby rozpocząć rozmowy.
+          </p>
+          <button class="primary-btn" onclick="openSettingsServices()">
+            Przejdź do zarządzania serwisami
+          </button>
+        </div>
+      </section>
+
       <!-- WIDOK POWIADOMIEŃ (Unified Inbox) -->
       <section id="notifications-view" class="overlay-view">
         <div class="notifications-container">
@@ -126,9 +163,7 @@
               <h1>Powiadomienia</h1>
               <p>Wiadomości ze wszystkich czatów w jednym miejscu.</p>
             </div>
-            <button class="close-btn" onclick="openChat(activeChatId)">
-              ✕
-            </button>
+            <button class="close-btn" onclick="leaveOverlayOrEmpty()">✕</button>
           </div>
 
           <div class="filter-tabs">
@@ -280,9 +315,7 @@
                 <h1 id="settings-title">Ogólne ustawienia</h1>
                 <p>Dostosuj zachowanie oraz wygląd aplikacji AllTalk.</p>
               </div>
-              <button class="close-btn" onclick="openChat(activeChatId)">
-                ✕
-              </button>
+              <button class="close-btn" onclick="leaveOverlayOrEmpty()">✕</button>
             </div>
 
             <!-- ZAKŁADKA 1: OGÓLNE -->
@@ -440,8 +473,8 @@
                 <div class="setting-text">
                   <h3>Instagram: Tylko wiadomości (Direct)</h3>
                   <p>
-                    Ukrywa boczne menu serwisu i blokuje widok na skrzynce
-                    odbiorczej.
+                    Ukrywa boczne menu serwisu, blokuje scrollowanie innych
+                    rolek oraz strzałki przewijania.
                   </p>
                 </div>
                 <label class="switch"
@@ -588,30 +621,76 @@
     </main>
 
     <script>
-      let activeChatId = "messenger";
+      let activeChatId = 'messenger';
+      let activeView = 'chat'; // 'chat' | 'notifications' | 'settings' | 'empty'
       let igDmOnlyEnabled = true;
-      let igInsertedCssKey = null;
+      let lockedReelUrl = null;
+
+      const SERVICE_ORDER = ['messenger', 'whatsapp', 'instagram', 'discord', 'telegram'];
+
+      function getEnabledServices() {
+        return SERVICE_ORDER.filter((id) => {
+          const btn = document.getElementById('btn-' + id);
+          return btn && !btn.classList.contains('hidden');
+        });
+      }
 
       function openChat(id) {
+        if (!id) {
+          showEmptyState();
+          return;
+        }
+
         activeChatId = id;
+        activeView = 'chat';
         closeOverlays();
 
-        document.querySelectorAll("webview").forEach((wv) => {
-          wv.classList.remove("active");
-          wv.style.display = "none";
+        document.querySelectorAll('webview').forEach((wv) => {
+          wv.classList.remove('active');
+          wv.style.display = 'none';
         });
         document
-          .querySelectorAll(".icon-btn")
-          .forEach((btn) => btn.classList.remove("active"));
+          .querySelectorAll('.icon-btn')
+          .forEach((btn) => btn.classList.remove('active'));
 
         const activeWebview = document.getElementById(id);
         if (activeWebview) {
-          activeWebview.style.display = "flex";
-          activeWebview.classList.add("active");
+          activeWebview.style.display = 'flex';
+          activeWebview.classList.add('active');
         }
-        const activeBtn = document.getElementById("btn-" + id);
+        const activeBtn = document.getElementById('btn-' + id);
         if (activeBtn) {
-          activeBtn.classList.add("active");
+          activeBtn.classList.add('active');
+        }
+      }
+
+      function showEmptyState() {
+        activeChatId = null;
+        activeView = 'empty';
+        closeOverlays();
+
+        document.querySelectorAll('webview').forEach((wv) => {
+          wv.classList.remove('active');
+          wv.style.display = 'none';
+        });
+        document
+          .querySelectorAll('.icon-btn')
+          .forEach((btn) => btn.classList.remove('active'));
+
+        const emptyView = document.getElementById('empty-state-view');
+        if (emptyView) {
+          emptyView.classList.add('active');
+        }
+      }
+
+      function leaveOverlayOrEmpty() {
+        const enabledServices = getEnabledServices();
+        if (activeChatId && enabledServices.includes(activeChatId)) {
+          openChat(activeChatId);
+        } else if (enabledServices.length > 0) {
+          openChat(enabledServices[0]);
+        } else {
+          showEmptyState();
         }
       }
 
@@ -619,55 +698,66 @@
         const target = document.getElementById(overlayId);
         if (!target) return;
 
-        const isAlreadyOpen = target.classList.contains("active");
-
+        const isAlreadyOpen = target.classList.contains('active');
         if (isAlreadyOpen) {
-          openChat(activeChatId);
+          leaveOverlayOrEmpty();
           return;
         }
 
         closeOverlays();
 
-        document.querySelectorAll("webview").forEach((wv) => {
-          wv.classList.remove("active");
-          wv.style.display = "none";
+        document.querySelectorAll('webview').forEach((wv) => {
+          wv.classList.remove('active');
+          wv.style.display = 'none';
         });
 
         document
-          .querySelectorAll(".icon-btn")
-          .forEach((btn) => btn.classList.remove("active"));
-        target.classList.add("active");
+          .querySelectorAll('.icon-btn')
+          .forEach((btn) => btn.classList.remove('active'));
+        target.classList.add('active');
 
-        if (overlayId === "notifications-view") {
-          document.getElementById("btn-notifications").classList.add("active");
-        } else if (overlayId === "settings-view") {
-          document.getElementById("btn-settings").classList.add("active");
+        if (overlayId === 'notifications-view') {
+          activeView = 'notifications';
+          document.getElementById('btn-notifications')?.classList.add('active');
+        } else if (overlayId === 'settings-view') {
+          activeView = 'settings';
+          document.getElementById('btn-settings')?.classList.add('active');
         }
       }
 
       function closeOverlays() {
-        document.querySelectorAll(".overlay-view").forEach((el) => {
-          el.classList.remove("active");
+        document.querySelectorAll('.overlay-view').forEach((el) => {
+          el.classList.remove('active');
         });
+      }
+
+      function openSettingsServices() {
+        openOverlay('settings-view');
+        const servicesBtn = document.querySelector(
+          ".settings-nav-btn[onclick*='tab-services']",
+        );
+        if (servicesBtn) {
+          switchSettingsTab('tab-services', servicesBtn);
+        }
       }
 
       function switchSettingsTab(tabId, btnElement) {
         document
-          .querySelectorAll(".settings-tab-panel")
-          .forEach((p) => p.classList.remove("active"));
+          .querySelectorAll('.settings-tab-panel')
+          .forEach((p) => p.classList.remove('active'));
         document
-          .querySelectorAll(".settings-nav-btn")
-          .forEach((b) => b.classList.remove("active"));
+          .querySelectorAll('.settings-nav-btn')
+          .forEach((b) => b.classList.remove('active'));
 
-        document.getElementById(tabId).classList.add("active");
-        btnElement.classList.add("active");
+        document.getElementById(tabId).classList.add('active');
+        btnElement.classList.add('active');
 
         const titles = {
-          "tab-general": "Ogólne ustawienia",
-          "tab-services": "Serwisy komunikacyjne",
-          "tab-notifications": "Powiadomienia",
+          'tab-general': 'Ogólne ustawienia',
+          'tab-services': 'Serwisy komunikacyjne',
+          'tab-notifications': 'Powiadomienia',
         };
-        document.getElementById("settings-title").textContent = titles[tabId];
+        document.getElementById('settings-title').textContent = titles[tabId];
       }
 
       function changeSidebarPosition(positionClass) {
@@ -675,28 +765,39 @@
       }
 
       function toggleService(serviceId, isEnabled) {
-        const btn = document.getElementById("btn-" + serviceId);
-        const statusBadge = document.getElementById("status-" + serviceId);
+        const btn = document.getElementById('btn-' + serviceId);
+        const statusBadge = document.getElementById('status-' + serviceId);
 
-        if (isEnabled) {
-          btn.classList.remove("hidden");
-          statusBadge.textContent = "Zalogowano";
-          statusBadge.className = "status-badge status-active";
-        } else {
-          btn.classList.add("hidden");
-          statusBadge.textContent = "Nieaktywny";
-          statusBadge.className = "status-badge status-inactive";
-          if (activeChatId === serviceId) {
-            openChat("messenger");
+        if (btn) {
+          btn.classList.toggle('hidden', !isEnabled);
+        }
+        if (statusBadge) {
+          statusBadge.textContent = isEnabled ? 'Zalogowano' : 'Nieaktywny';
+          statusBadge.className =
+            'status-badge ' + (isEnabled ? 'status-active' : 'status-inactive');
+        }
+
+        const enabledServices = getEnabledServices();
+
+        if (!isEnabled && activeChatId === serviceId) {
+          activeChatId = enabledServices.length > 0 ? enabledServices[0] : null;
+        } else if (isEnabled && activeChatId === null) {
+          activeChatId = serviceId;
+        }
+
+        if (activeView === 'chat' || activeView === 'empty') {
+          if (activeChatId && enabledServices.includes(activeChatId)) {
+            openChat(activeChatId);
+          } else {
+            showEmptyState();
           }
         }
       }
 
       function toggleMute(btn) {
-        const isMuted = btn.classList.toggle("muted");
-        btn.textContent = isMuted ? "🔇" : "🔊";
-        document.querySelectorAll("webview").forEach((wv) => {
-          if (typeof wv.setAudioMuted === "function") {
+        const isMuted = btn.classList.toggle('muted');
+        document.querySelectorAll('webview').forEach((wv) => {
+          if (typeof wv.setAudioMuted === 'function') {
             wv.setAudioMuted(isMuted);
           }
         });
@@ -704,31 +805,29 @@
 
       function filterNotifs(status, tabBtn) {
         document
-          .querySelectorAll(".filter-tab")
-          .forEach((t) => t.classList.remove("active"));
-        tabBtn.classList.add("active");
+          .querySelectorAll('.filter-tab')
+          .forEach((t) => t.classList.remove('active'));
+        tabBtn.classList.add('active');
 
-        document.getElementById("section-unread").style.display =
-          status === "all" || status === "unread" ? "block" : "none";
-        document.getElementById("section-read").style.display =
-          status === "all" || status === "read" ? "block" : "none";
+        document.getElementById('section-unread').style.display =
+          status === 'all' || status === 'unread' ? 'block' : 'none';
+        document.getElementById('section-read').style.display =
+          status === 'all' || status === 'read' ? 'block' : 'none';
 
-        document.querySelectorAll(".notif-card").forEach((card) => {
-          if (status === "all" || card.dataset.status === status) {
-            card.style.display = "flex";
+        document.querySelectorAll('.notif-card').forEach((card) => {
+          if (status === 'all' || card.dataset.status === status) {
+            card.style.display = 'flex';
           } else {
-            card.style.display = "none";
+            card.style.display = 'none';
           }
         });
       }
 
       // --- IZOLACJA WIDOKU WIADOMOŚCI INSTAGRAM DIRECT ---
-      const igWebview = document.getElementById("instagram");
-      let lockedReelUrl = null;
-      let lastKnownUrl = null;
+      const igWebview = document.getElementById('instagram');
 
       function isReelUrl(url) {
-        return url.includes("/reel/") || url.includes("/reels/");
+        return url.includes('/reel/') || url.includes('/reels/');
       }
 
       async function applyInstagramMode() {
@@ -738,265 +837,140 @@
           igWebview
             .executeJavaScript(
               `
-      (() => {
-        const isReelView = () =>
-          window.location.pathname.includes('/reel/') ||
-          window.location.pathname.includes('/reels/');
+          (() => {
+            const isReelView = () =>
+              window.location.pathname.includes('/reel/') ||
+              window.location.pathname.includes('/reels/');
 
-        // Zapamiętujemy wideo lub kontener kliknięty przez użytkownika
-        if (!window.__alltalkLastClickedEl) {
-          window.__alltalkLastClickedEl = null;
-          document.addEventListener(
-            'click',
-            (e) => {
-              const video =
-                e.target.closest('video') ||
-                e.target.closest('article, div[role="dialog"], section')?.querySelector('video');
-              if (video) {
-                window.__alltalkLastClickedEl = video;
+            const enforceIgRules = () => {
+              // 1. Ukrycie głównego lewego paska nawigacyjnego Instagrama (zostawiając listę rozmów Direct)
+              const navLink = document.querySelector('a[href="/"], a[href^="/?"], a[href="/reels/"]');
+              if (navLink) {
+                let el = navLink.parentElement;
+                while (el && el !== document.body) {
+                  const rect = el.getBoundingClientRect();
+                  const style = window.getComputedStyle(el);
+                  if (
+                    (style.position === 'fixed' || rect.left === 0) &&
+                    rect.height > window.innerHeight * 0.8 &&
+                    rect.width > 50 &&
+                    rect.width < 360
+                  ) {
+                    el.style.setProperty('display', 'none', 'important');
+                    break;
+                  }
+                  el = el.parentElement;
+                }
               }
-            },
-            true
-          );
-        }
 
-        // Blokada przewijania kółkiem myszy i dotykiem w widoku rolki, Z WYJĄTKIEM komentarzy
-        if (!window.__alltalkReelScrollGuardInstalled) {
-          window.__alltalkReelScrollGuardInstalled = true;
+              // Usunięcie pustego lewego marginesu po ukrytym menu
+              document.querySelectorAll('div, main, section').forEach(node => {
+                const s = window.getComputedStyle(node);
+                const ml = parseInt(s.marginLeft, 10);
+                const pl = parseInt(s.paddingLeft, 10);
+                if (ml === 72 || ml === 244 || ml === 335) {
+                  node.style.setProperty('margin-left', '0px', 'important');
+                }
+                if (pl === 72 || pl === 244) {
+                  node.style.setProperty('padding-left', '0px', 'important');
+                }
+              });
 
-          const isInsideComments = (target) => {
-            if (!target || !(target instanceof Element)) return false;
+              // 2. Zablokowanie scrollowania i ukrycie przycisków strzałek w widoku rolki
+              if (isReelView()) {
+                document.documentElement.style.setProperty('overflow', 'hidden', 'important');
+                document.body.style.setProperty('overflow', 'hidden', 'important');
 
-            const commentContainer = target.closest(
-              '[role="dialog"], [aria-label*="komentarz" i], [aria-label*="comment" i], [aria-label*="Komentarze" i], [aria-label*="Comments" i]'
-            );
-            if (commentContainer) return true;
+                document.querySelectorAll('video').forEach(video => {
+                  let parent = video.parentElement;
+                  while (parent && parent !== document.body) {
+                    const style = window.getComputedStyle(parent);
+                    if (
+                      style.overflowY === 'scroll' ||
+                      style.overflowY === 'auto' ||
+                      (style.scrollSnapType && style.scrollSnapType !== 'none')
+                    ) {
+                      parent.style.setProperty('overflow-y', 'hidden', 'important');
+                      parent.style.setProperty('scroll-snap-type', 'none', 'important');
+                      parent.scrollTop = 0;
+                    }
+                    parent = parent.parentElement;
+                  }
+                });
 
-            let el = target;
-            while (el && el !== document.body && el !== document.documentElement) {
-              if (el.contains(document.querySelector('video'))) {
-                el = el.parentElement;
-                continue;
+                document.querySelectorAll('button, div[role="button"]').forEach(btn => {
+                  const label = (btn.getAttribute('aria-label') || '').toLowerCase();
+                  const svgLabel = (btn.querySelector('svg')?.getAttribute('aria-label') || '').toLowerCase();
+                  const combinedLabel = label + ' ' + svgLabel;
+
+                  const isNavArrowLabel =
+                    combinedLabel.includes('następn') ||
+                    combinedLabel.includes('poprzedn') ||
+                    combinedLabel.includes('next') ||
+                    combinedLabel.includes('previous') ||
+                    combinedLabel.includes('w górę') ||
+                    combinedLabel.includes('w dół') ||
+                    combinedLabel.includes('scroll');
+
+                  const rect = btn.getBoundingClientRect();
+                  const isRightEdgeCircleBtn =
+                    rect.width >= 36 &&
+                    rect.width <= 64 &&
+                    Math.abs(rect.width - rect.height) <= 4 &&
+                    rect.right > window.innerWidth - 100 &&
+                    rect.top > window.innerHeight * 0.25 &&
+                    rect.bottom < window.innerHeight * 0.75 &&
+                    btn.querySelector('svg');
+
+                  if (isNavArrowLabel || isRightEdgeCircleBtn) {
+                    btn.style.setProperty('display', 'none', 'important');
+                  }
+                });
+              } else {
+                document.documentElement.style.removeProperty('overflow');
+                document.body.style.removeProperty('overflow');
               }
-              const style = window.getComputedStyle(el);
-              const canScrollY =
-                (style.overflowY === 'auto' || style.overflowY === 'scroll') &&
-                el.scrollHeight > el.clientHeight + 2;
-              if (canScrollY) {
-                return true;
-              }
-              el = el.parentElement;
+            };
+
+            enforceIgRules();
+            if (!window.__alltalkIgObserver) {
+              window.__alltalkIgObserver = new MutationObserver(enforceIgRules);
+              window.__alltalkIgObserver.observe(document.body, { childList: true, subtree: true });
             }
-
-            return false;
-          };
-
-          const blockWheelOrTouch = (e) => {
-            if (!isReelView()) return;
-            if (isInsideComments(e.target)) {
-              return;
-            }
-            if (e.cancelable) {
-              e.preventDefault();
-            }
-            e.stopPropagation();
-          };
-
-          window.addEventListener('wheel', blockWheelOrTouch, { passive: false, capture: true });
-          window.addEventListener('touchmove', blockWheelOrTouch, { passive: false, capture: true });
-        }
-
-        const getActiveReelVideo = () => {
-          const videos = Array.from(document.querySelectorAll('video'));
-          if (!videos.length) return null;
-
-          if (
-            window.__alltalkLastClickedEl &&
-            document.contains(window.__alltalkLastClickedEl)
-          ) {
-            const rect = window.__alltalkLastClickedEl.getBoundingClientRect();
-            const visible =
-              rect.height > 0 &&
-              rect.width > 0 &&
-              rect.bottom > 0 &&
-              rect.top < window.innerHeight;
-            if (visible) return window.__alltalkLastClickedEl;
-          }
-
-          const playingVisible = videos.find((v) => {
-            const rect = v.getBoundingClientRect();
-            const inView =
-              rect.height > 0 &&
-              rect.top < window.innerHeight &&
-              rect.bottom > 0;
-            return inView && !v.paused;
-          });
-          if (playingVisible) return playingVisible;
-
-          let bestVideo = null;
-          let bestArea = 0;
-
-          for (const v of videos) {
-            const rect = v.getBoundingClientRect();
-            const visibleW = Math.max(
-              0,
-              Math.min(rect.right, window.innerWidth) - Math.max(rect.left, 0)
-            );
-            const visibleH = Math.max(
-              0,
-              Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0)
-            );
-            const area = visibleW * visibleH;
-            if (area > bestArea) {
-              bestArea = area;
-              bestVideo = v;
-            }
-          }
-
-          return bestVideo;
-        };
-
-        const lockScrollAroundVideo = (video) => {
-          if (!video) return;
-
-          let parent = video.parentElement;
-          while (parent && parent !== document.body && parent !== document.documentElement) {
-            const style = window.getComputedStyle(parent);
-            const isScrollable =
-              style.overflowY === 'scroll' ||
-              style.overflowY === 'auto' ||
-              (style.scrollSnapType && style.scrollSnapType !== 'none');
-
-            if (isScrollable) {
-              parent.style.setProperty('overflow-y', 'hidden', 'important');
-              parent.style.setProperty('scroll-snap-type', 'none', 'important');
-              parent.style.setProperty('overscroll-behavior', 'none', 'important');
-            }
-            parent = parent.parentElement;
-          }
-        };
-
-        const enforceIgRules = () => {
-          // 1. Ukrycie głównego lewego paska nawigacyjnego Instagrama (zostawiając listę rozmów Direct)
-          const navLink = document.querySelector('a[href="/"], a[href^="/?"], a[href="/reels/"]');
-          if (navLink) {
-            let el = navLink.parentElement;
-            while (el && el !== document.body) {
-              const rect = el.getBoundingClientRect();
-              const style = window.getComputedStyle(el);
-              if (
-                (style.position === 'fixed' || rect.left === 0) &&
-                rect.height > window.innerHeight * 0.8 &&
-                rect.width > 50 &&
-                rect.width < 360
-              ) {
-                el.style.setProperty('display', 'none', 'important');
-                break;
-              }
-              el = el.parentElement;
-            }
-          }
-
-          // Usunięcie pustego lewego marginesu po ukrytym menu
-          document.querySelectorAll('div, main, section').forEach((node) => {
-            const s = window.getComputedStyle(node);
-            const ml = parseInt(s.marginLeft, 10);
-            const pl = parseInt(s.paddingLeft, 10);
-            if (ml === 72 || ml === 244 || ml === 335) {
-              node.style.setProperty('margin-left', '0px', 'important');
-            }
-            if (pl === 72 || pl === 244) {
-              node.style.setProperty('padding-left', '0px', 'important');
-            }
-          });
-
-          // 2. Zablokowanie scrollowania i ukrycie przycisków strzałek w widoku rolki
-          if (isReelView()) {
-            document.documentElement.style.setProperty('overflow', 'hidden', 'important');
-            document.body.style.setProperty('overflow', 'hidden', 'important');
-
-            const activeVideo = getActiveReelVideo();
-            lockScrollAroundVideo(activeVideo);
-
-            // Ukrycie strzałek przewijania (góra/dół) po prawej stronie ekranu
-            document.querySelectorAll('button, div[role="button"]').forEach((btn) => {
-              const label = (btn.getAttribute('aria-label') || '').toLowerCase();
-              const svgLabel = (btn.querySelector('svg')?.getAttribute('aria-label') || '').toLowerCase();
-              const combinedLabel = label + ' ' + svgLabel;
-
-              const isNavArrowLabel =
-                combinedLabel.includes('następny') ||
-                combinedLabel.includes('poprzedni') ||
-                combinedLabel.includes('next') ||
-                combinedLabel.includes('previous') ||
-                combinedLabel.includes('w górę') ||
-                combinedLabel.includes('w dół') ||
-                combinedLabel.includes('scroll');
-
-              const rect = btn.getBoundingClientRect();
-              const isRightEdgeCircleBtn =
-                rect.width >= 36 &&
-                rect.width <= 64 &&
-                Math.abs(rect.width - rect.height) <= 4 &&
-                rect.right > window.innerWidth - 100 &&
-                rect.top > window.innerHeight * 0.25 &&
-                rect.bottom < window.innerHeight * 0.75 &&
-                btn.querySelector('svg');
-
-              if (isNavArrowLabel || isRightEdgeCircleBtn) {
-                btn.style.setProperty('display', 'none', 'important');
-              }
-            });
-          } else {
-            document.documentElement.style.removeProperty('overflow');
-            document.body.style.removeProperty('overflow');
-          }
-        };
-
-        enforceIgRules();
-        setTimeout(enforceIgRules, 150);
-        setTimeout(enforceIgRules, 500);
-
-        if (!window.__alltalkIgObserver) {
-          window.__alltalkIgObserver = new MutationObserver(() => {
-            clearTimeout(window.__alltalkIgDebounce);
-            window.__alltalkIgDebounce = setTimeout(enforceIgRules, 100);
-          });
-          window.__alltalkIgObserver.observe(document.body, { childList: true, subtree: true });
-        }
-      })();
-    `,
+          })();
+        `,
             )
             .catch(() => {});
 
-          // 3. Kontrola adresu URL (przepuszczamy /direct/, wysłane rolki /reel/, /reels/, posty /p/, relacje /stories/ i logowanie)
+          // 3. Kontrola adresu URL
           const currentUrl = igWebview.getURL();
           if (!currentUrl) return;
 
-          const cleanCurrentUrl = currentUrl.split("?")[0];
-          const urlChanged = cleanCurrentUrl !== lastKnownUrl;
-          lastKnownUrl = cleanCurrentUrl;
+          const cleanCurrentUrl = currentUrl.split('?')[0];
 
-          if (currentUrl.includes("/direct/")) {
+          if (currentUrl.includes('/direct/')) {
             lockedReelUrl = null;
           } else if (isReelUrl(cleanCurrentUrl)) {
-            if (!lockedReelUrl || urlChanged) {
+            if (!lockedReelUrl) {
               lockedReelUrl = cleanCurrentUrl;
+            } else if (cleanCurrentUrl !== lockedReelUrl) {
+              igWebview.loadURL(lockedReelUrl);
+              return;
             }
           }
 
           const isAllowedPage =
-            currentUrl.includes("/direct/") ||
+            currentUrl.includes('/direct/') ||
             isReelUrl(currentUrl) ||
-            currentUrl.includes("/p/") ||
-            currentUrl.includes("/stories/") ||
-            currentUrl.includes("/accounts/") ||
-            currentUrl.includes("/challenge/") ||
-            currentUrl.includes("/two_factor/");
+            currentUrl.includes('/p/') ||
+            currentUrl.includes('/stories/') ||
+            currentUrl.includes('/accounts/') ||
+            currentUrl.includes('/challenge/') ||
+            currentUrl.includes('/two_factor/');
 
           if (!isAllowedPage) {
             lockedReelUrl = null;
-            igWebview.loadURL("https://www.instagram.com/direct/inbox/");
+            igWebview.loadURL('https://www.instagram.com/direct/inbox/');
           }
         }
       }
@@ -1004,15 +978,14 @@
       function toggleInstagramDmOnly(isEnabled) {
         igDmOnlyEnabled = isEnabled;
         lockedReelUrl = null;
-        lastKnownUrl = null;
         if (!igWebview) return;
         igWebview.reload();
       }
 
       if (igWebview) {
-        igWebview.addEventListener("dom-ready", applyInstagramMode);
-        igWebview.addEventListener("did-navigate", applyInstagramMode);
-        igWebview.addEventListener("did-navigate-in-page", applyInstagramMode);
+        igWebview.addEventListener('dom-ready', applyInstagramMode);
+        igWebview.addEventListener('did-navigate', applyInstagramMode);
+        igWebview.addEventListener('did-navigate-in-page', applyInstagramMode);
       }
     </script>
   </body>
