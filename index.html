@@ -25,7 +25,7 @@
             alt="Messenger"
             class="service-icon"
           />
-          <span class="badge" id="badge-messenger">2</span>
+          <span class="badge" id="badge-messenger" style="display: none">0</span>
         </div>
         <div
           class="icon-btn"
@@ -51,7 +51,7 @@
             alt="Instagram"
             class="service-icon"
           />
-          <span class="badge" id="badge-instagram">1</span>
+          <span class="badge" id="badge-instagram" style="display: none">0</span>
         </div>
         <div
           class="icon-btn hidden"
@@ -117,27 +117,27 @@
       <webview
         id="messenger"
         class="active"
-        src="https://www.messenger.com"
+        data-src="https://www.messenger.com"
         partition="persist:messenger"
       ></webview>
       <webview
         id="whatsapp"
-        src="https://web.whatsapp.com"
+        data-src="https://web.whatsapp.com"
         partition="persist:whatsapp"
       ></webview>
       <webview
         id="instagram"
-        src="https://www.instagram.com/direct/inbox/"
+        data-src="https://www.instagram.com/direct/inbox/"
         partition="persist:instagram"
       ></webview>
       <webview
         id="discord"
-        src="https://discord.com/app"
+        data-src="https://discord.com/app"
         partition="persist:discord"
       ></webview>
       <webview
         id="telegram"
-        src="https://web.telegram.org"
+        data-src="https://web.telegram.org"
         partition="persist:telegram"
       ></webview>
 
@@ -172,126 +172,38 @@
               id="tab-filter-all"
               onclick="filterNotifs('all', this)"
             >
-              Wszystkie <span id="count-all">6</span>
+              Wszystkie <span id="count-all">0</span>
             </button>
             <button
               class="filter-tab"
               id="tab-filter-unread"
               onclick="filterNotifs('unread', this)"
             >
-              Nieprzeczytane <span id="count-unread">3</span>
+              Nieprzeczytane <span id="count-unread">0</span>
             </button>
             <button
               class="filter-tab"
               id="tab-filter-read"
               onclick="filterNotifs('read', this)"
             >
-              Przeczytane <span id="count-read">3</span>
+              Przeczytane <span id="count-read">0</span>
+            </button>
+            <button class="mark-read-btn" onclick="markAllNotificationsRead()">
+              Oznacz wszystkie jako przeczytane
             </button>
           </div>
 
           <div id="notif-list">
             <div class="notif-section-title" id="section-unread">
-              Nieprzeczytane <span id="section-unread-count">3</span>
+              Nieprzeczytane <span id="section-unread-count">0</span>
             </div>
 
-            <div id="unread-cards">
-              <div
-                class="notif-card unread"
-                data-status="unread"
-                onclick="openChat('messenger')"
-              >
-                <div class="notif-info">
-                  <h4>Kuba Zieliński</h4>
-                  <p>Kuba: Dasz znać do piątku?</p>
-                </div>
-                <div class="notif-meta">
-                  <div class="notif-service-tag">Messenger</div>
-                  <div>Dziś, 11:42</div>
-                </div>
-              </div>
-
-              <div
-                class="notif-card unread"
-                data-status="unread"
-                onclick="openChat('messenger')"
-              >
-                <div class="notif-info">
-                  <h4>Ekipa na weekend</h4>
-                  <p>Ania: Ja się piszę</p>
-                </div>
-                <div class="notif-meta">
-                  <div class="notif-service-tag">Messenger</div>
-                  <div>Dziś, 10:16</div>
-                </div>
-              </div>
-
-              <div
-                class="notif-card unread"
-                data-status="unread"
-                onclick="openChat('instagram')"
-              >
-                <div class="notif-info">
-                  <h4>Kasia Nowak</h4>
-                  <p>Kasia: XDDDDDD</p>
-                </div>
-                <div class="notif-meta">
-                  <div class="notif-service-tag">Instagram</div>
-                  <div>Dziś, 09:03</div>
-                </div>
-              </div>
-            </div>
+            <div id="unread-cards"></div>
 
             <div class="notif-section-title" id="section-read">
-              Przeczytane <span id="section-read-count">3</span>
+              Przeczytane <span id="section-read-count">0</span>
             </div>
-
-            <div id="read-cards">
-              <div
-                class="notif-card"
-                data-status="read"
-                onclick="openChat('whatsapp')"
-              >
-                <div class="notif-info">
-                  <h4>Rodzinka</h4>
-                  <p>Paweł: Obiad o 14</p>
-                </div>
-                <div class="notif-meta">
-                  <div class="notif-service-tag">WhatsApp</div>
-                  <div>Wczoraj, 16:08</div>
-                </div>
-              </div>
-
-              <div
-                class="notif-card"
-                data-status="read"
-                onclick="openChat('whatsapp')"
-              >
-                <div class="notif-info">
-                  <h4>Ania Mysińska</h4>
-                  <p>Ania: Hejka, pamiętasz co trzeba było przynieść na jutro?</p>
-                </div>
-                <div class="notif-meta">
-                  <div class="notif-service-tag">WhatsApp</div>
-                  <div>Wczoraj, 13:24</div>
-                </div>
-              </div>
-
-              <div
-                class="notif-card"
-                data-status="read"
-                onclick="openChat('instagram')"
-              >
-                <div class="notif-info">
-                  <h4>Michael421</h4>
-                  <p>Michael421: Awesome video dude!!!!</p>
-                </div>
-                <div class="notif-meta">
-                  <div class="notif-service-tag">Instagram</div>
-                  <div>Wczoraj, 09:41</div>
-                </div>
-              </div>
-            </div>
+            <div id="read-cards"></div>
           </div>
         </div>
       </section>
@@ -548,6 +460,32 @@
             <div id="tab-notifications" class="settings-tab-panel">
               <div class="setting-row">
                 <div class="setting-text">
+                  <h3>Powiadomienia systemowe Windows</h3>
+                  <p>Pokazuj alerty Messenger, WhatsApp, Instagram, Discord i Telegram poza aplikacją.</p>
+                </div>
+                <div>
+                  <label class="switch"
+                    ><input
+                      id="system-notifications-enabled"
+                      type="checkbox"
+                      checked
+                      onchange="toggleSystemNotifications(this.checked)" /><span
+                      class="slider"
+                    ></span
+                  ></label>
+                  <button
+                    type="button"
+                    class="mark-read-btn"
+                    style="margin-left: 8px"
+                    onclick="testNativeNotification()"
+                  >
+                    Testuj
+                  </button>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-text">
                   <h3>Czas do usunięcia powiadomienia</h3>
                   <p>
                     Określ czas, po którym przeczytane powiadomienia znikną z
@@ -634,13 +572,15 @@
     </main>
 
     <script>
-      const { shell } = require('electron');
+      const { shell, ipcRenderer } = require('electron');
 
       let activeChatId = 'messenger';
       let activeView = 'chat'; // 'chat' | 'notifications' | 'settings' | 'empty'
       let igDmOnlyEnabled = true;
       let isGlobalMuted = false;
+      let areSystemNotificationsEnabled = true;
       let currentNotifFilter = 'all';
+      let notificationsState = [];
 
       const SERVICE_ORDER = ['messenger', 'whatsapp', 'instagram', 'discord', 'telegram'];
       const SERVICE_LABELS = {
@@ -649,6 +589,14 @@
         instagram: 'Instagram',
         discord: 'Discord',
         telegram: 'Telegram',
+      };
+
+      const SERVICE_URLS = {
+        messenger: 'https://www.messenger.com',
+        whatsapp: 'https://web.whatsapp.com',
+        instagram: 'https://www.instagram.com/direct/inbox/',
+        discord: 'https://discord.com/app',
+        telegram: 'https://web.telegram.org',
       };
 
       const ALLOWED_SERVICE_HOSTS = [
@@ -664,12 +612,132 @@
       ];
 
       const serviceUnreadCounts = {
-        messenger: 2,
+        messenger: 0,
         whatsapp: 0,
-        instagram: 1,
+        instagram: 0,
         discord: 0,
         telegram: 0,
       };
+
+      const NOTIFICATIONS_STORAGE_KEY = 'alltalk-notifications-v1';
+      const SYSTEM_NOTIFICATIONS_STORAGE_KEY = 'alltalk-system-notifications-v1';
+
+      function loadSystemNotificationsSetting() {
+        try {
+          areSystemNotificationsEnabled =
+            localStorage.getItem(SYSTEM_NOTIFICATIONS_STORAGE_KEY) !== 'false';
+        } catch (_) {
+          areSystemNotificationsEnabled = true;
+        }
+
+        const toggle = document.getElementById('system-notifications-enabled');
+        if (toggle) toggle.checked = areSystemNotificationsEnabled;
+      }
+
+      function toggleSystemNotifications(isEnabled) {
+        areSystemNotificationsEnabled = Boolean(isEnabled);
+        try {
+          localStorage.setItem(
+            SYSTEM_NOTIFICATIONS_STORAGE_KEY,
+            String(areSystemNotificationsEnabled)
+          );
+        } catch (_) {}
+      }
+
+      function testNativeNotification() {
+        ipcRenderer.once('test-native-notification-result', (event, supported, message) => {
+          window.alert(
+            supported
+              ? message || 'Powiadomienie zostało przekazane do Windows.'
+              : message || 'System powiadomień Windows jest niedostępny.'
+          );
+        });
+        ipcRenderer.send('test-native-notification');
+      }
+
+      function loadNotificationsState() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(NOTIFICATIONS_STORAGE_KEY) || '[]');
+          notificationsState = Array.isArray(saved) ? saved.slice(0, 500) : [];
+        } catch (_) {
+          notificationsState = [];
+        }
+      }
+
+      function saveNotificationsState() {
+        try {
+          localStorage.setItem(
+            NOTIFICATIONS_STORAGE_KEY,
+            JSON.stringify(notificationsState.slice(0, 500))
+          );
+        } catch (_) {}
+      }
+
+      function formatNotificationTime(timestamp) {
+        const date = new Date(timestamp);
+        if (Number.isNaN(date.getTime())) return formatNowTime();
+
+        const today = new Date();
+        const prefix =
+          date.toDateString() === today.toDateString()
+            ? 'Dziś'
+            : date.toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' });
+        const hh = String(date.getHours()).padStart(2, '0');
+        const mm = String(date.getMinutes()).padStart(2, '0');
+        return `${prefix}, ${hh}:${mm}`;
+      }
+
+      function renderNotifications() {
+        const unreadContainer = document.getElementById('unread-cards');
+        const readContainer = document.getElementById('read-cards');
+        if (!unreadContainer || !readContainer) return;
+
+        unreadContainer.innerHTML = '';
+        readContainer.innerHTML = '';
+
+        notificationsState.forEach((item) => {
+          const card = document.createElement('div');
+          card.className = `notif-card${item.status === 'unread' ? ' unread' : ''}`;
+          card.dataset.status = item.status;
+          card.onclick = () => openNotification(item.id);
+          card.innerHTML = `
+            <div class="notif-info">
+              <h4>${escapeHtml(item.title || SERVICE_LABELS[item.serviceId])}</h4>
+              <p>${escapeHtml(item.body || 'Nowa wiadomość')}</p>
+            </div>
+            <div class="notif-meta">
+              <div class="notif-service-tag">${escapeHtml(SERVICE_LABELS[item.serviceId] || item.serviceId)}</div>
+              <div>${escapeHtml(formatNotificationTime(item.timestamp))}</div>
+            </div>
+          `;
+
+          if (item.status === 'unread') {
+            unreadContainer.appendChild(card);
+          } else {
+            readContainer.appendChild(card);
+          }
+        });
+
+        refreshNotifCounters();
+        applyCurrentNotifFilter();
+      }
+
+      function openNotification(notificationId) {
+        const item = notificationsState.find((entry) => entry.id === notificationId);
+        if (!item) return;
+        item.status = 'read';
+        saveNotificationsState();
+        renderNotifications();
+        openChat(item.serviceId);
+      }
+
+      function markAllNotificationsRead() {
+        notificationsState.forEach((item) => {
+          item.status = 'read';
+        });
+        saveNotificationsState();
+        renderNotifications();
+      }
 
       function isExternalUrl(rawUrl) {
         if (!rawUrl || typeof rawUrl !== 'string') return false;
@@ -712,11 +780,11 @@
       }
 
       function refreshNotifCounters() {
-        let totalUnread = 0;
-
         for (const id of SERVICE_ORDER) {
-          const count = serviceUnreadCounts[id] || 0;
-          totalUnread += count;
+          const count = notificationsState.filter(
+            (item) => item.serviceId === id && item.status === 'unread'
+          ).length;
+          serviceUnreadCounts[id] = count;
           const badge = document.getElementById('badge-' + id);
           if (badge) {
             badge.textContent = String(count);
@@ -724,14 +792,21 @@
           }
         }
 
+        const totalUnread = notificationsState.filter(
+          (item) => item.status === 'unread'
+        ).length;
         const totalBadge = document.getElementById('badge-total');
         if (totalBadge) {
           totalBadge.textContent = String(totalUnread);
           totalBadge.style.display = totalUnread > 0 ? 'inline-block' : 'none';
         }
 
-        const unreadCards = document.querySelectorAll('#notif-list .notif-card[data-status="unread"]').length;
-        const readCards = document.querySelectorAll('#notif-list .notif-card[data-status="read"]').length;
+        const unreadCards = notificationsState.filter(
+          (item) => item.status === 'unread'
+        ).length;
+        const readCards = notificationsState.filter(
+          (item) => item.status === 'read'
+        ).length;
         const allCards = unreadCards + readCards;
 
         const countAll = document.getElementById('count-all');
@@ -749,28 +824,37 @@
 
       function addIncomingNotification(serviceId, title, body) {
         if (!SERVICE_LABELS[serviceId]) return;
+        const serviceBtn = document.getElementById('btn-' + serviceId);
+        if (serviceBtn && serviceBtn.classList.contains('hidden')) return;
 
-        serviceUnreadCounts[serviceId] = (serviceUnreadCounts[serviceId] || 0) + 1;
+        const now = Date.now();
+        const duplicate = notificationsState.find(
+          (item) =>
+            item.serviceId === serviceId &&
+            item.status === 'unread' &&
+            now - item.timestamp < 2000
+        );
+        if (duplicate) return;
 
-        const unreadContainer = document.getElementById('unread-cards');
-        if (unreadContainer) {
-          const card = document.createElement('div');
-          card.className = 'notif-card unread';
-          card.dataset.status = 'unread';
-          card.onclick = () => openChat(serviceId);
-          card.innerHTML = `
-            <div class="notif-info">
-              <h4>${escapeHtml(title || SERVICE_LABELS[serviceId])}</h4>
-              <p>${escapeHtml(body || 'Nowa wiadomość')}</p>
-            </div>
-            <div class="notif-meta">
-              <div class="notif-service-tag">${escapeHtml(SERVICE_LABELS[serviceId])}</div>
-              <div>${formatNowTime()}</div>
-            </div>
-          `;
-          unreadContainer.prepend(card);
+        notificationsState.unshift({
+          id: `${now}-${Math.random().toString(36).slice(2, 8)}`,
+          serviceId,
+          title: String(title || SERVICE_LABELS[serviceId]),
+          body: String(body || 'Nowa wiadomość'),
+          timestamp: now,
+          status: 'unread',
+        });
+        notificationsState = notificationsState.slice(0, 500);
+        saveNotificationsState();
+        renderNotifications();
+
+        if (!isGlobalMuted && areSystemNotificationsEnabled) {
+          ipcRenderer.send('show-native-notification', {
+            title: title || SERVICE_LABELS[serviceId],
+            body: body || 'Nowa wiadomość',
+            serviceId,
+          });
         }
-
         refreshNotifCounters();
         applyCurrentNotifFilter();
       }
@@ -786,6 +870,18 @@
         if (!id) {
           showEmptyState();
           return;
+        }
+
+        let didMarkNotificationsRead = false;
+        notificationsState.forEach((item) => {
+          if (item.serviceId === id && item.status === 'unread') {
+            item.status = 'read';
+            didMarkNotificationsRead = true;
+          }
+        });
+        if (didMarkNotificationsRead) {
+          saveNotificationsState();
+          renderNotifications();
         }
 
         activeChatId = id;
@@ -911,6 +1007,7 @@
       function toggleService(serviceId, isEnabled) {
         const btn = document.getElementById('btn-' + serviceId);
         const statusBadge = document.getElementById('status-' + serviceId);
+        const webview = document.getElementById(serviceId);
 
         if (btn) {
           btn.classList.toggle('hidden', !isEnabled);
@@ -919,6 +1016,20 @@
           statusBadge.textContent = isEnabled ? 'Zalogowano' : 'Nieaktywny';
           statusBadge.className =
             'status-badge ' + (isEnabled ? 'status-active' : 'status-inactive');
+        }
+
+        if (webview) {
+          if (isEnabled) {
+            if (!webview.src || webview.src === 'about:blank') {
+              webview.src = webview.dataset.src || SERVICE_URLS[serviceId];
+            }
+          } else {
+            if (typeof webview.stop === 'function') {
+              webview.stop();
+            }
+            webview.removeAttribute('src');
+            webview.classList.remove('active');
+          }
         }
 
         const enabledServices = getEnabledServices();
@@ -976,6 +1087,8 @@
 
       // Obsługa powiadomień (z preload.js), wyciszenia oraz linków zewnętrznych dla każdego <webview>
       document.querySelectorAll('webview').forEach((wv) => {
+        let lastReportedPageTitle = '';
+
         wv.addEventListener('ipc-message', (event) => {
           if (event.channel === 'alltalk-notification') {
             const payload = (event.args && event.args[0]) || {};
@@ -985,6 +1098,21 @@
             if (targetUrl) {
               openInSystemBrowser(targetUrl);
             }
+          }
+        });
+
+        wv.addEventListener('page-title-updated', (event) => {
+          const title = String(event.title || '').trim();
+          if (!title || title === lastReportedPageTitle) return;
+          lastReportedPageTitle = title;
+
+          if (/^\([0-9]+\)/.test(title)) {
+            const serviceTitle = title.replace(/^\([0-9]+\)\s*/, '').trim();
+            addIncomingNotification(
+              wv.id,
+              serviceTitle || SERVICE_LABELS[wv.id],
+              'Masz nową wiadomość'
+            );
           }
         });
 
@@ -1008,6 +1136,24 @@
           }
         });
       });
+
+      loadNotificationsState();
+      loadSystemNotificationsSetting();
+      renderNotifications();
+
+      // Ładuj tylko komunikatory zaznaczone jako aktywne.
+      for (const serviceId of SERVICE_ORDER) {
+        const btn = document.getElementById('btn-' + serviceId);
+        const webview = document.getElementById(serviceId);
+        if (!webview) continue;
+
+        if (btn && !btn.classList.contains('hidden')) {
+          webview.src = webview.dataset.src || SERVICE_URLS[serviceId];
+        } else {
+          webview.removeAttribute('src');
+          webview.classList.remove('active');
+        }
+      }
 
       // --- IZOLACJA WIDOKU WIADOMOŚCI INSTAGRAM DIRECT ---
       const igWebview = document.getElementById('instagram');

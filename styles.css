@@ -332,6 +332,20 @@ webview.active {
   font-weight: 600;
 }
 
+.mark-read-btn {
+  margin-left: auto;
+  padding: 7px 14px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.mark-read-btn:hover {
+  color: var(--accent);
+}
+
 .notif-section-title {
   font-size: 12px;
   font-weight: 600;

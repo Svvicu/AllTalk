@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Dokumentacja - AllTalk</title>
+    <style>
+      @page { size: A4; margin: 14mm; }
+      * { box-sizing: border-box; }
+      body { margin: 0; color: #1f2937; font-family: Arial, Helvetica, sans-serif; line-height: 1.45; }
+      .page { break-after: page; min-height: 250mm; }
+      .page:last-child { break-after: auto; }
+      h1 { color: #172554; font-size: 28px; margin: 0 0 8px; }
+      h2 { color: #172554; border-bottom: 2px solid #b2e2fe; padding-bottom: 5px; margin: 22px 0 10px; }
+      h3 { color: #1e3a8a; margin: 14px 0 6px; }
+      p, li { font-size: 12px; }
+      ul { margin-top: 6px; }
+      .cover { display: flex; flex-direction: column; justify-content: center; text-align: center; }
+      .cover h1 { font-size: 38px; }
+      .subtitle { color: #64748b; font-size: 17px; }
+      .meta { margin: 40px auto 0; width: 70%; text-align: left; border: 1px solid #cbd5e1; border-radius: 8px; padding: 18px 22px; }
+      .meta strong { display: inline-block; width: 150px; }
+      .accent { color: #2563eb; }
+      .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; }
+      .card h3 { margin-top: 0; }
+      .screenshot { width: 100%; max-height: 120mm; object-fit: contain; border: 1px solid #94a3b8; border-radius: 6px; background: #1e1e1e; }
+      .description { margin-top: 12px; }
+      table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+      th, td { border: 1px solid #cbd5e1; padding: 8px; font-size: 11px; text-align: left; vertical-align: top; }
+      th { background: #eff6ff; }
+      code { background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+      .footer { position: absolute; bottom: 8mm; right: 14mm; color: #94a3b8; font-size: 9px; }
+    </style>
+  </head>
+  <body>
+    <section class="page cover">
+      <h1>AllTalk</h1>
+      <p class="subtitle">Warstwa wizualna aplikacji desktopowej integrującej komunikatory internetowe</p>
+      <div class="meta">
+        <p><strong>Temat pracy:</strong> Projekt i implementacja frontendu aplikacji do zarządzania wieloma komunikatorami w jednym panelu</p>
+        <p><strong>Forma zajęć:</strong> Praca zaliczeniowa z przedmiotu PAWM</p>
+        <p><strong>Autor:</strong> Szymon Świć</p>
+        <p><strong>Ocena:</strong> projekt z minimum czterema ekranami</p>
+        <p><strong>Data:</strong> 18 grudnia 2026 r.</p>
+      </div>
+    </section>
+
+    <section class="page">
+      <h2>1. Cel i zakres pracy</h2>
+      <p>
+        Celem pracy jest przygotowanie kompletnej warstwy wizualnej aplikacji <strong>AllTalk</strong>.
+        Aplikacja umożliwia przełączanie pomiędzy Messengerem, WhatsAppem, Instagramem, Discordem i Telegramem,
+        centralne przeglądanie powiadomień oraz konfigurację serwisów i ustawień interfejsu.
+      </p>
+      <h3>Problemy, które rozwiązuje aplikacja</h3>
+      <ul>
+        <li>zamiast kilku osobnych okien do obsługi komunikatorów, oferuje jeden wspólny interfejs;</li>
+        <li>grupuje powiadomienia z różnych serwisów w jednym widoku;</li>
+        <li>umożliwia włączenie lub wyłączenie usług oraz dostosowanie paska bocznego;</li>
+        <li>zapewnia przejrzystą obsługę powiadomień systemowych i dźwięku.</li>
+      </ul>
+      <h3>Użytkownik docelowy</h3>
+      <p>
+        Aplikacja jest przeznaczona dla użytkowników korzystających z wielu komunikatorów jednocześnie,
+        szczególnie osób pracujących na systemach stacjonarnych.
+      </p>
+      <h3>Zakres frontendu</h3>
+      <div class="grid">
+        <div class="card"><h3>Ekran czatu</h3><p>Pasek serwisów i obszar integrujący komunikatory w osadzonych kartach przeglądarki.</p></div>
+        <div class="card"><h3>Powiadomienia</h3><p>Filtry: wszystkie, nieprzeczytane i przeczytane oraz obsługa oznaczania jako przeczytane.</p></div>
+        <div class="card"><h3>Ustawienia</h3><p>Zakładki ogólne, serwisy i powiadomienia z przełącznikami, listami i suwakami.</p></div>
+        <div class="card"><h3>Stan pusty</h3><p>Przejrzysty komunikat i przycisk prowadzący do zarządzania serwisami.</p></div>
+      </div>
+    </section>
+
+    <section class="page">
+      <h2>2. Technologie wykorzystane</h2>
+      <table>
+        <tr><th>Technologia</th><th>Zastosowanie w projekcie</th></tr>
+        <tr><td>HTML5</td><td>Struktura ekranu, paska bocznego, paneli ustawień i treści powiadomień.</td></tr>
+        <tr><td>CSS3</td><td>Responsywna warstwa wizualna, motyw ciemny, przełączniki, kartelki i pozycje paska.</td></tr>
+        <tr><td>JavaScript</td><td>Zmiana widoków, filtrowanie, zarządzanie serwisami, stanem powiadomień i ustawieniami.</td></tr>
+        <tr><td>Electron</td><td>Uruchomienie interfejsu jako aplikacji desktopowej w systemie Windows.</td></tr>
+        <tr><td>Electron WebView</td><td>Izolacja sesji i osadzenie stron komunikatorów w osobnych kontekstach.</td></tr>
+        <tr><td>Windows Notifications API</td><td>Wyświetlanie natywnych powiadomień systemowych.</td></tr>
+        <tr><td>LocalStorage</td><td>Zapisywanie stanu powiadomień i wybranej konfiguracji w przeglądarce aplikacji.</td></tr>
+      </table>
+      <h3>Możliwe technologie backendowe w dalszym etapie</h3>
+      <ul>
+        <li><strong>Node.js + Express</strong> — REST API do synchronizacji ustawień i powiadomień;</li>
+        <li><strong>Electron IPC</strong> — bezpieczna komunikacja pomiędzy procesami aplikacji;</li>
+        <li><strong>WebSockets / Socket.IO</strong> — aktualizacje powiadomień w czasie rzeczywistym;</li>
+        <li><strong>Firebase</strong> lub inne rozwiązanie BaaS — konta, synchronizacja i push notifications;</li>
+        <li><strong>SQLite</strong> — lokalne przechowywanie konfiguracji i historii powiadomień;</li>
+        <li><strong>OAuth 2.0 / OpenID Connect</strong> — autoryzacja usług, jeżeli dostawcy udostępnią oficjalne API;</li>
+        <li><strong>Docker</strong> — konteneryzacja usługi backendowej i środowiska testowego.</li>
+      </ul>
+      <p>
+        Obecna wersja skupia się na warstwie prezentacji i integruje strony dostawców bez implementacji własnego backendu.
+      </p>
+    </section>
+
+    <section class="page">
+      <h2>3. Ekran 1 — główny obszar komunikatora</h2>
+      <img class="screenshot" src="screenshots/chat.png" alt="Ekran głównego komunikatora" />
+      <div class="description">
+        <p>
+          Ekran główny składa się z paska bocznego oraz centralnego obszaru działania.
+          W pasku znajdują się przyciski Messenger, WhatsApp, Instagram, Discord i Telegram,
+          a także dolna grupa: Powiadomienia, Wyciszenie oraz Ustawienia.
+        </p>
+        <table>
+          <tr><th>Element</th><th>Opis i działanie</th></tr>
+          <tr><td>Ikona komunikatora</td><td>Zmienia aktywną kartę w głównym obszarze aplikacji.</td></tr>
+          <tr><td>Znacznik liczby wiadomości</td><td>Wyświetla liczbę nieprzeczytanych powiadomień dla danego serwisu.</td></tr>
+          <tr><td>Wyciszenie</td><td>Włącza lub wyłącza dźwięk powiadomień we wszystkich osadzonych kartach.</td></tr>
+          <tr><td>Ustawienia</td><td>Otwiera panel konfiguracji aplikacji.</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section class="page">
+      <h2>4. Ekran 2 — powiadomienia</h2>
+      <img class="screenshot" src="screenshots/notifications.png" alt="Ekran powiadomień" />
+      <div class="description">
+        <p>
+          Widok powiadomień tworzy wspólną skrzynkę wiadomości ze wszystkich włączonych serwisów.
+          Na ekranie dostępne są filtrowanie, oznaczanie wiadomości jako przeczytane oraz przejście do czatu źródłowego.
+        </p>
+        <table>
+          <tr><th>Element</th><th>Opis i działanie</th></tr>
+          <tr><td>Wszystkie</td><td>Pokazuje wszystkie zapisane powiadomienia.</td></tr>
+          <tr><td>Nieprzeczytane</td><td>Ogranicza listę do nowych wiadomości.</td></tr>
+          <tr><td>Przeczytane</td><td>Pokazuje wcześniej otwarte powiadomienia.</td></tr>
+          <tr><td>Oznacz wszystkie jako przeczytane</td><td>Zmienia status wszystkich powiadomień na przeczytane.</td></tr>
+          <tr><td>Karta powiadomienia</td><td>Po kliknięciu oznacza pozycję jako przeczytaną i otwiera właściwy komunikator.</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section class="page">
+      <h2>5. Ekran 3 — ustawienia</h2>
+      <img class="screenshot" src="screenshots/settings.png" alt="Ekran ustawień" />
+      <div class="description">
+        <p>
+          Panel ustawień dzieli konfigurację na trzy logiczne zakładki: Ogólne, Zarządzanie serwisami i Powiadomienia.
+          Pokazuje nazwę opcji, opis jej działania oraz odpowiedni komponent sterujący.
+        </p>
+        <table>
+          <tr><th>Element</th><th>Opis i działanie</th></tr>
+          <tr><td>Ogólne</td><td>Tray, autostart, pozycja paska bocznego i akceleracja sprzętowa.</td></tr>
+          <tr><td>Zarządzanie serwisami</td><td>Włączanie i wyłączanie komunikatorów oraz tryb wiadomości Direct Instagram.</td></tr>
+          <tr><td>Powiadomienia</td><td>Powiadomienia Windows, okresy usuwania oraz głośność dla serwisów.</td></tr>
+          <tr><td>Przełącznik</td><td>Włącza albo wyłącza wskazaną funkcję.</td></tr>
+          <tr><td>Lista rozwijana i suwak</td><td>Umożliwia wybór pozycji paska, czasu oraz poziomu głośności.</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section class="page">
+      <h2>6. Ekran 4 — stan pusty</h2>
+      <img class="screenshot" src="screenshots/empty.png" alt="Ekran stanu pustego" />
+      <div class="description">
+        <p>
+          Stan pusty jest prezentowany po wyłączeniu wszystkich serwisów.
+          Informuje użytkownika o braku aktywnych komunikatorów i oferuje przycisk przejścia do zakładki zarządzania serwisami.
+        </p>
+        <table>
+          <tr><th>Element</th><th>Opis i działanie</th></tr>
+          <tr><td>Tytuł</td><td>Informuje „Brak włączonych serwisów”.</td></tr>
+          <tr><td>Opis</td><td>Wyjaśnia, dlaczego nie jest dostępny obszar czatu.</td></tr>
+          <tr><td>Przycisk „Przejdź do zarządzania serwisami”</td><td>Otwiera panel ustawień na zakładce serwisów.</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section class="page">
+      <h2>7. Diagram przepływu i podsumowanie</h2>
+      <div class="card">
+        <p><strong>Uruchomienie:</strong> ekran główny → wybór komunikatora → osadzony czat</p>
+        <p><strong>Powiadomienia:</strong> ikona dzwonka → filtr → karta → status przeczytany → czat serwisu</p>
+        <p><strong>Konfiguracja:</strong> ikona ustawień → zakładka → zmiana opcji → zapis w stanie aplikacji</p>
+        <p><strong>Brak serwisów:</strong> wyłączenie wszystkich usług → stan pusty → zarządzanie serwisami</p>
+      </div>
+      <h3>Wnioski</h3>
+      <p>
+        Przygotowana wersja aplikacji AllTalk przedstawia spójny interfejs łączący zarządzanie komunikatorami,
+        powiadomieniami i podstawową konfiguracją w jednym miejscu. Największą zaletą rozwiązania jest
+        ujednolicone przechodzenie pomiędzy serwisami oraz możliwość centralnego przeglądania nowych wiadomości.
+        Interfejs wykorzystuje czytelne etykiety, stale pozycjonowany pasek boczny i zamknięte przejścia pomiędzy ekranami.
+      </p>
+      <p>
+        Obecna implementacja ma także ograniczenia. Powiadomienia są przechowywane lokalnie i nie są synchronizowane
+        pomiędzy urządzeniami, a komunikatory pozostają stronami zewnętrznymi osadzonymi w aplikacji.
+        Dalsza praca wymagałaby własnego modelu danych, rozważnego zarządzania uprawnieniami oraz testów wydajności,
+        stabilności i zużycia pamięci. Dostępność integracji zależy również od zasad i oficjalnych API poszczególnych dostawców.
+      </p>
+      <h3>Możliwe kierunki rozwoju</h3>
+      <ul>
+        <li>Rozszerzenie liczby komunikatorów o kolejne oficjalnie dostępne serwisy;</li>
+        <li>Dodanie narzędzi sztucznej inteligencji, np. lokalnego streszczania długich wątków przy użyciu Ollama,
+            bez przesyłania danych poza komputer użytkownika;</li>
+        <li>Wprowadzenie przestrzeni roboczych (Workspaces), np. osobnych profili Praca i Dom,
+            z niezależnymi serwisami oraz harmonogramami powiadomień;</li>
+        <li>Przeniesienie aplikacji na lekką architekturę opartą o Rust lub Tauri, aby ograniczyć zużycie pamięci i zasobów;</li>
+        <li>Dodanie synchronizacji ustawień i powiadomień za pomocą backendu oraz bazy danych;</li>
+        <li>Rozszerzenie testów dostępności, obsługi klawiatury i automatycznych przejść pomiędzy ekranami.</li>
+      </ul>
+    </section>
+  </body>
+</html>

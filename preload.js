@@ -54,6 +54,17 @@ function hookNotifications() {
   if (window.__alltalkNotifHooked) return;
   window.__alltalkNotifHooked = true;
 
+  const reportNotification = (title, options = {}) => {
+    window.__alltalkLastNotificationAt = Date.now();
+    try {
+      ipcRenderer.sendToHost('alltalk-notification', {
+        title: String(title || ''),
+        body: String(options.body || ''),
+        tag: String(options.tag || ''),
+      });
+    } catch (_) {}
+  };
+
   try {
     Object.defineProperty(Notification, 'permission', {
       get: () => 'granted',
@@ -65,24 +76,23 @@ function hookNotifications() {
   const OrigNotification = window.Notification;
   if (OrigNotification) {
     function HookedNotification(title, options = {}) {
-      try {
-        ipcRenderer.sendToHost('alltalk-notification', {
-          title: String(title || ''),
-          body: String(options.body || ''),
-        });
-      } catch (_) {}
+      reportNotification(title, options);
 
-      try {
-        return new OrigNotification(title, options);
-      } catch (_) {
-        return {
+      const handlers = {
+        onclick: null,
+        onclose: null,
+        onerror: null,
+        onshow: null,
+      };
+
+      return Object.assign(
+        {
+          addEventListener: () => {},
+          removeEventListener: () => {},
           close: () => {},
-          onclick: null,
-          onclose: null,
-          onerror: null,
-          onshow: null,
-        };
-      }
+        },
+        handlers
+      );
     }
 
     HookedNotification.prototype = OrigNotification.prototype;
@@ -93,7 +103,55 @@ function hookNotifications() {
     HookedNotification.requestPermission = () => Promise.resolve('granted');
     window.Notification = HookedNotification;
   }
+
+  try {
+    const registrationProto =
+      window.ServiceWorkerRegistration && window.ServiceWorkerRegistration.prototype;
+    if (registrationProto && typeof registrationProto.showNotification === 'function') {
+      registrationProto.showNotification = function (title, options = {}) {
+        reportNotification(title, options);
+        return Promise.resolve();
+      };
+    }
+  } catch (_) {}
+
+  try {
+    const originalTitle = document.title;
+    let lastReportedTitle = originalTitle;
+
+    const titleObserver = new MutationObserver(() => {
+      const title = String(document.title || '').trim();
+      if (!title || title === lastReportedTitle) return;
+      lastReportedTitle = title;
+
+      const unreadTitle = /^\([0-9]+\)/.test(title);
+      if (
+        unreadTitle &&
+        (!window.__alltalkLastNotificationAt ||
+          Date.now() - window.__alltalkLastNotificationAt > 3000)
+      ) {
+        reportNotification(title.replace(/^\([0-9]+\)\s*/, ''), {
+          body: 'Masz nową aktywność',
+          tag: 'alltalk-title-fallback',
+        });
+      }
+    });
+
+    const titleElement = document.querySelector('title');
+    if (titleElement) {
+      titleObserver.observe(titleElement, {
+        childList: true,
+        characterData: true,
+        subtree: true,
+      });
+    }
+  } catch (_) {}
 }
+
+try {
+  hookNotifications();
+  attachLinkInterceptor(document);
+} catch (_) {}
 
 window.addEventListener('DOMContentLoaded', () => {
   hookNotifications();

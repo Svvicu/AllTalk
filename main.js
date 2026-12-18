@@ -4,6 +4,36 @@ const path = require('path');
 let mainWindow = null;
 let menuBarVisible = false;
 
+const APP_AUMID = 'com.svvicu.alltalk';
+app.setAppUserModelId(APP_AUMID);
+
+function ensureNotificationShortcut() {
+  if (process.platform !== 'win32') return;
+
+  try {
+    const shortcutPath = path.join(
+      app.getPath('appData'),
+      'Microsoft',
+      'Windows',
+      'Start Menu',
+      'Programs',
+      'AllTalk.lnk'
+    );
+
+    shell.writeShortcutLink(shortcutPath, 'create', {
+      target: app.isPackaged ? process.execPath : process.execPath,
+      cwd: app.isPackaged ? path.dirname(process.execPath) : __dirname,
+      args: app.isPackaged ? '' : `"${app.getAppPath()}"`,
+      description: 'AllTalk',
+      icon: path.join(__dirname, 'images', 'Alltalk_icon.ico'),
+      iconIndex: 0,
+      appUserModelId: APP_AUMID,
+    });
+  } catch (error) {
+    console.error('Nie udało się utworzyć skrótu powiadomień AllTalk:', error);
+  }
+}
+
 const ALLOWED_SERVICE_HOSTS = [
   'messenger.com',
   'www.messenger.com',
@@ -31,9 +61,14 @@ function configureSession(ses) {
   const cleanUA = getCleanChromeUserAgent(ses.getUserAgent());
   ses.setUserAgent(cleanUA);
 
-  ses.setPermissionCheckHandler(() => true);
+  const isPasskeyPermission = (permission) =>
+    /passkey|webauthn|publickey|security[- ]?key|credential/i.test(String(permission || ''));
+
+  ses.setPermissionCheckHandler(
+    (webContents, permission) => !isPasskeyPermission(permission)
+  );
   ses.setPermissionRequestHandler((webContents, permission, callback) => {
-    callback(true);
+    callback(!isPasskeyPermission(permission));
   });
 }
 
@@ -149,6 +184,7 @@ ipcMain.on('show-native-notification', (event, { title, body, serviceId }) => {
   const notif = new Notification({
     title: title || 'AllTalk',
     body: body || '',
+    icon: path.join(__dirname, 'images', 'Alltalk_icon.png'),
     silent: false,
   });
 
@@ -167,7 +203,49 @@ ipcMain.on('show-native-notification', (event, { title, body, serviceId }) => {
   notif.show();
 });
 
+ipcMain.on('test-native-notification', (event) => {
+  if (!Notification.isSupported()) {
+    event.reply('test-native-notification-result', false, 'Notification.isSupported() = false');
+    return;
+  }
+
+  const notif = new Notification({
+    title: 'AllTalk',
+    body: 'Testowe powiadomienie systemowe Windows',
+    icon: path.join(__dirname, 'images', 'Alltalk_icon.png'),
+    silent: false,
+  });
+
+  notif.on('click', () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.focus();
+    }
+  });
+
+  let replied = false;
+  notif.on('show', () => {
+    if (!replied) {
+      replied = true;
+      event.reply('test-native-notification-result', true, 'Powiadomienie zostało przekazane do Windows');
+    }
+  });
+  notif.on('failed', (_notificationEvent, error) => {
+    if (!replied) {
+      replied = true;
+      event.reply(
+        'test-native-notification-result',
+        false,
+        `Windows odrzuciło powiadomienie: ${error || 'brak szczegółów'}`
+      );
+    }
+  });
+
+  notif.show();
+});
+
 app.whenReady().then(() => {
+  ensureNotificationShortcut();
   configureSession(session.defaultSession);
   app.on('session-created', (ses) => {
     configureSession(ses);
