@@ -828,10 +828,11 @@
         if (serviceBtn && serviceBtn.classList.contains('hidden')) return;
 
         const now = Date.now();
+        const isServiceOpen =
+          activeView === 'chat' && activeChatId === serviceId;
         const duplicate = notificationsState.find(
           (item) =>
             item.serviceId === serviceId &&
-            item.status === 'unread' &&
             now - item.timestamp < 2000
         );
         if (duplicate) return;
@@ -842,13 +843,17 @@
           title: String(title || SERVICE_LABELS[serviceId]),
           body: String(body || 'Nowa wiadomość'),
           timestamp: now,
-          status: 'unread',
+          status: isServiceOpen ? 'read' : 'unread',
         });
         notificationsState = notificationsState.slice(0, 500);
         saveNotificationsState();
         renderNotifications();
 
-        if (!isGlobalMuted && areSystemNotificationsEnabled) {
+        if (
+          !isServiceOpen &&
+          !isGlobalMuted &&
+          areSystemNotificationsEnabled
+        ) {
           ipcRenderer.send('show-native-notification', {
             title: title || SERVICE_LABELS[serviceId],
             body: body || 'Nowa wiadomość',
@@ -1087,8 +1092,6 @@
 
       // Obsługa powiadomień (z preload.js), wyciszenia oraz linków zewnętrznych dla każdego <webview>
       document.querySelectorAll('webview').forEach((wv) => {
-        let lastReportedPageTitle = '';
-
         wv.addEventListener('ipc-message', (event) => {
           if (event.channel === 'alltalk-notification') {
             const payload = (event.args && event.args[0]) || {};
@@ -1098,21 +1101,6 @@
             if (targetUrl) {
               openInSystemBrowser(targetUrl);
             }
-          }
-        });
-
-        wv.addEventListener('page-title-updated', (event) => {
-          const title = String(event.title || '').trim();
-          if (!title || title === lastReportedPageTitle) return;
-          lastReportedPageTitle = title;
-
-          if (/^\([0-9]+\)/.test(title)) {
-            const serviceTitle = title.replace(/^\([0-9]+\)\s*/, '').trim();
-            addIncomingNotification(
-              wv.id,
-              serviceTitle || SERVICE_LABELS[wv.id],
-              'Masz nową wiadomość'
-            );
           }
         });
 

@@ -50,20 +50,76 @@ function attachLinkInterceptor(doc) {
   );
 }
 
+function reportNotification(title, options = {}) {
+  window.__alltalkLastNotificationAt = Date.now();
+  try {
+    ipcRenderer.sendToHost('alltalk-notification', {
+      title: String(title || ''),
+      body: String(options.body || ''),
+      tag: String(options.tag || ''),
+    });
+  } catch (_) {}
+}
+
+function hookTitleObserver() {
+  if (window.__alltalkTitleObserverAttached || !document.head) return;
+  window.__alltalkTitleObserverAttached = true;
+
+  const initialUnreadCount = String(document.title || '').match(/^\((\d+)\)/);
+  let highestReportedUnreadCount = initialUnreadCount
+    ? Number(initialUnreadCount[1])
+    : 0;
+  let lowerUnreadCount = null;
+  let lowerUnreadCountSince = 0;
+
+  const titleObserver = new MutationObserver(() => {
+    const title = String(document.title || '').trim();
+    const unreadMatch = title.match(/^\((\d+)\)/);
+    const unreadCount = unreadMatch ? Number(unreadMatch[1]) : 0;
+    if (!title) return;
+
+    const now = Date.now();
+    if (unreadCount < highestReportedUnreadCount) {
+      if (lowerUnreadCount === null || unreadCount < lowerUnreadCount) {
+        lowerUnreadCount = unreadCount;
+        lowerUnreadCountSince = now;
+      }
+    } else if (
+      lowerUnreadCount !== null &&
+      now - lowerUnreadCountSince >= 30000
+    ) {
+      highestReportedUnreadCount = lowerUnreadCount;
+      lowerUnreadCount = null;
+    }
+
+    const hasNewUnreadCount = unreadCount > highestReportedUnreadCount;
+    if (hasNewUnreadCount) {
+      highestReportedUnreadCount = unreadCount;
+      lowerUnreadCount = null;
+    }
+
+    if (
+      hasNewUnreadCount &&
+      (!window.__alltalkLastNotificationAt ||
+        now - window.__alltalkLastNotificationAt > 3000)
+    ) {
+      reportNotification(title.replace(/^\([0-9]+\)\s*/, ''), {
+        body: 'Masz nową aktywność',
+        tag: 'alltalk-title-fallback',
+      });
+    }
+  });
+
+  titleObserver.observe(document.head, {
+    childList: true,
+    characterData: true,
+    subtree: true,
+  });
+}
+
 function hookNotifications() {
   if (window.__alltalkNotifHooked) return;
   window.__alltalkNotifHooked = true;
-
-  const reportNotification = (title, options = {}) => {
-    window.__alltalkLastNotificationAt = Date.now();
-    try {
-      ipcRenderer.sendToHost('alltalk-notification', {
-        title: String(title || ''),
-        body: String(options.body || ''),
-        tag: String(options.tag || ''),
-      });
-    } catch (_) {}
-  };
 
   try {
     Object.defineProperty(Notification, 'permission', {
@@ -114,46 +170,16 @@ function hookNotifications() {
       };
     }
   } catch (_) {}
-
-  try {
-    const originalTitle = document.title;
-    let lastReportedTitle = originalTitle;
-
-    const titleObserver = new MutationObserver(() => {
-      const title = String(document.title || '').trim();
-      if (!title || title === lastReportedTitle) return;
-      lastReportedTitle = title;
-
-      const unreadTitle = /^\([0-9]+\)/.test(title);
-      if (
-        unreadTitle &&
-        (!window.__alltalkLastNotificationAt ||
-          Date.now() - window.__alltalkLastNotificationAt > 3000)
-      ) {
-        reportNotification(title.replace(/^\([0-9]+\)\s*/, ''), {
-          body: 'Masz nową aktywność',
-          tag: 'alltalk-title-fallback',
-        });
-      }
-    });
-
-    const titleElement = document.querySelector('title');
-    if (titleElement) {
-      titleObserver.observe(titleElement, {
-        childList: true,
-        characterData: true,
-        subtree: true,
-      });
-    }
-  } catch (_) {}
 }
 
 try {
   hookNotifications();
   attachLinkInterceptor(document);
+  hookTitleObserver();
 } catch (_) {}
 
 window.addEventListener('DOMContentLoaded', () => {
   hookNotifications();
   attachLinkInterceptor(document);
+  hookTitleObserver();
 });
