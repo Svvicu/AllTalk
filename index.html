@@ -251,7 +251,7 @@
                   <p>Po zamknięciu okna aplikacja pozostaje w zasobniku.</p>
                 </div>
                 <label class="switch"
-                  ><input type="checkbox" id="opt-tray" checked /><span
+                  ><input type="checkbox" id="opt-tray" checked onchange="changeGeneralSetting('tray', this.checked)" /><span
                     class="slider"
                   ></span
                 ></label>
@@ -263,7 +263,7 @@
                   <p>Automatycznie otwieraj aplikację po zalogowaniu.</p>
                 </div>
                 <label class="switch"
-                  ><input type="checkbox" id="opt-autostart" /><span
+                  ><input type="checkbox" id="opt-autostart" onchange="changeGeneralSetting('autostart', this.checked)" /><span
                     class="slider"
                   ></span
                 ></label>
@@ -275,7 +275,7 @@
                   <p>Rozpoczynaj pracę bez otwierania głównego okna.</p>
                 </div>
                 <label class="switch"
-                  ><input type="checkbox" id="opt-start-minimized" /><span
+                  ><input type="checkbox" id="opt-start-minimized" onchange="changeGeneralSetting('startMinimized', this.checked)" /><span
                     class="slider"
                   ></span
                 ></label>
@@ -287,7 +287,7 @@
                   <p>Ogranicz zużycie pamięci przez nieużywane karty.</p>
                 </div>
                 <label class="switch"
-                  ><input type="checkbox" id="opt-hibernate" checked /><span
+                  ><input type="checkbox" id="opt-hibernate" checked onchange="changeGeneralSetting('hibernate', this.checked)" /><span
                     class="slider"
                   ></span
                 ></label>
@@ -316,7 +316,7 @@
                   <p>Korzystaj z GPU, aby usprawnić działanie aplikacji.</p>
                 </div>
                 <label class="switch"
-                  ><input type="checkbox" id="opt-gpu" checked /><span
+                  ><input type="checkbox" id="opt-gpu" checked onchange="changeGeneralSetting('gpu', this.checked)" /><span
                     class="slider"
                   ></span
                 ></label>
@@ -340,6 +340,7 @@
                 <label class="switch"
                   ><input
                     type="checkbox"
+                    id="opt-service-messenger"
                     checked
                     onchange="toggleService('messenger', this.checked)" /><span
                     class="slider"
@@ -362,6 +363,7 @@
                 <label class="switch"
                   ><input
                     type="checkbox"
+                    id="opt-service-whatsapp"
                     checked
                     onchange="toggleService('whatsapp', this.checked)" /><span
                     class="slider"
@@ -384,6 +386,7 @@
                 <label class="switch"
                   ><input
                     type="checkbox"
+                    id="opt-service-instagram"
                     checked
                     onchange="toggleService('instagram', this.checked)" /><span
                     class="slider"
@@ -428,6 +431,7 @@
                 <label class="switch"
                   ><input
                     type="checkbox"
+                    id="opt-service-discord"
                     onchange="toggleService('discord', this.checked)" /><span
                     class="slider"
                   ></span
@@ -449,6 +453,7 @@
                 <label class="switch"
                   ><input
                     type="checkbox"
+                    id="opt-service-telegram"
                     onchange="toggleService('telegram', this.checked)" /><span
                     class="slider"
                   ></span
@@ -492,7 +497,11 @@
                     panelu.
                   </p>
                 </div>
-                <select class="custom-select" id="opt-notif-ttl">
+                <select
+                  class="custom-select"
+                  id="opt-notif-ttl"
+                  onchange="changeNotificationTtl(this.value)"
+                >
                   <option value="now" selected>Od razu</option>
                   <option value="3d">3 dni</option>
                   <option value="7d">Tydzień</option>
@@ -510,13 +519,12 @@
                 </div>
                 <div class="volume-control">
                   <input
+                    id="volume-messenger"
                     type="range"
                     min="0"
                     max="100"
                     value="65"
-                    oninput="
-                      this.nextElementSibling.textContent = this.value + '%'
-                    "
+                    oninput="changeNotificationVolume('messenger', this)"
                   />
                   <span>65%</span>
                 </div>
@@ -532,13 +540,12 @@
                 </div>
                 <div class="volume-control">
                   <input
+                    id="volume-whatsapp"
                     type="range"
                     min="0"
                     max="100"
                     value="65"
-                    oninput="
-                      this.nextElementSibling.textContent = this.value + '%'
-                    "
+                    oninput="changeNotificationVolume('whatsapp', this)"
                   />
                   <span>65%</span>
                 </div>
@@ -554,13 +561,12 @@
                 </div>
                 <div class="volume-control">
                   <input
+                    id="volume-instagram"
                     type="range"
                     min="0"
                     max="100"
                     value="65"
-                    oninput="
-                      this.nextElementSibling.textContent = this.value + '%'
-                    "
+                    oninput="changeNotificationVolume('instagram', this)"
                   />
                   <span>65%</span>
                 </div>
@@ -621,6 +627,33 @@
 
       const NOTIFICATIONS_STORAGE_KEY = 'alltalk-notifications-v1';
       const SYSTEM_NOTIFICATIONS_STORAGE_KEY = 'alltalk-system-notifications-v1';
+      const NOTIFICATION_TTL_STORAGE_KEY = 'alltalk-notification-ttl-v1';
+      const NOTIFICATION_TTL_VALUES = new Set(['now', '3d', '7d', '30d']);
+      const SETTINGS_STORAGE_KEY = 'alltalk-settings-v1';
+      const DEFAULT_SETTINGS = {
+        tray: true,
+        autostart: false,
+        startMinimized: false,
+        hibernate: true,
+        gpu: true,
+        sidebarPosition: 'sidebar-left',
+        igDmOnly: true,
+        muted: false,
+        services: {
+          messenger: true,
+          whatsapp: true,
+          instagram: true,
+          discord: false,
+          telegram: false,
+        },
+        volumes: {
+          messenger: 65,
+          whatsapp: 65,
+          instagram: 65,
+        },
+      };
+
+      let notificationCleanupTimer = null;
 
       function loadSystemNotificationsSetting() {
         try {
@@ -642,6 +675,166 @@
             String(areSystemNotificationsEnabled)
           );
         } catch (_) {}
+      }
+
+      function loadAllSettings() {
+        let saved = {};
+        try {
+          saved = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) || '{}');
+        } catch (_) {}
+        if (!saved || typeof saved !== 'object') saved = {};
+
+        const settings = {
+          ...DEFAULT_SETTINGS,
+          ...saved,
+          services: { ...DEFAULT_SETTINGS.services, ...(saved.services || {}) },
+          volumes: { ...DEFAULT_SETTINGS.volumes, ...(saved.volumes || {}) },
+        };
+        try {
+          localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+        } catch (_) {}
+
+        document.getElementById('opt-tray').checked = settings.tray;
+        document.getElementById('opt-autostart').checked = settings.autostart;
+        document.getElementById('opt-start-minimized').checked = settings.startMinimized;
+        document.getElementById('opt-hibernate').checked = settings.hibernate;
+        document.getElementById('opt-gpu').checked = settings.gpu;
+
+        const sidebarSelect = document.getElementById('opt-sidebar-pos');
+        sidebarSelect.value = settings.sidebarPosition;
+        changeSidebarPosition(settings.sidebarPosition);
+
+        for (const serviceId of SERVICE_ORDER) {
+          const checkbox = document.getElementById(`opt-service-${serviceId}`);
+          if (checkbox) checkbox.checked = Boolean(settings.services[serviceId]);
+          toggleService(serviceId, Boolean(settings.services[serviceId]));
+        }
+
+        const dmCheckbox = document.getElementById('opt-ig-dm-only');
+        dmCheckbox.checked = settings.igDmOnly;
+        igDmOnlyEnabled = settings.igDmOnly;
+
+        isGlobalMuted = settings.muted;
+        const muteButton = document.getElementById('btn-mute');
+        muteButton?.classList.toggle('muted', isGlobalMuted);
+        document.querySelectorAll('webview').forEach((wv) => {
+          if (typeof wv.setAudioMuted === 'function') wv.setAudioMuted(isGlobalMuted);
+        });
+
+        for (const serviceId of ['messenger', 'whatsapp', 'instagram']) {
+          const range = document.getElementById(`volume-${serviceId}`);
+          if (!range) continue;
+          const value = Number(settings.volumes[serviceId]);
+          range.value = String(Number.isFinite(value) ? value : 65);
+          range.nextElementSibling.textContent = `${range.value}%`;
+        }
+
+        ipcRenderer.send('set-app-settings', settings);
+      }
+
+      function saveAllSettings(patch) {
+        let settings = {
+          ...DEFAULT_SETTINGS,
+          services: { ...DEFAULT_SETTINGS.services },
+          volumes: { ...DEFAULT_SETTINGS.volumes },
+        };
+        try {
+          const saved = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) || '{}');
+          settings = {
+            ...settings,
+            ...saved,
+            services: { ...settings.services, ...(saved.services || {}) },
+            volumes: { ...settings.volumes, ...(saved.volumes || {}) },
+          };
+        } catch (_) {}
+
+        if (patch.services) {
+          settings.services = { ...settings.services, ...patch.services };
+        }
+        if (patch.volumes) {
+          settings.volumes = { ...settings.volumes, ...patch.volumes };
+        }
+        for (const [key, value] of Object.entries(patch)) {
+          if (key !== 'services' && key !== 'volumes') settings[key] = value;
+        }
+
+        try {
+          localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+        } catch (_) {}
+        ipcRenderer.send('set-app-settings', settings);
+        return settings;
+      }
+
+      function changeGeneralSetting(key, value) {
+        saveAllSettings({ [key]: Boolean(value) });
+      }
+
+      function changeNotificationVolume(serviceId, range) {
+        range.nextElementSibling.textContent = `${range.value}%`;
+        saveAllSettings({ volumes: { [serviceId]: Number(range.value) } });
+      }
+
+      function getNotificationTtlMs() {
+        try {
+          const ttl = localStorage.getItem(NOTIFICATION_TTL_STORAGE_KEY) || 'now';
+          if (ttl === '3d') return 3 * 24 * 60 * 60 * 1000;
+          if (ttl === '7d') return 7 * 24 * 60 * 60 * 1000;
+          if (ttl === '30d') return 30 * 24 * 60 * 60 * 1000;
+        } catch (_) {}
+        return 0;
+      }
+
+      function loadNotificationTtlSetting() {
+        let ttl = 'now';
+        try {
+          const saved = localStorage.getItem(NOTIFICATION_TTL_STORAGE_KEY);
+          if (NOTIFICATION_TTL_VALUES.has(saved)) ttl = saved;
+        } catch (_) {}
+
+        const select = document.getElementById('opt-notif-ttl');
+        if (select) select.value = ttl;
+      }
+
+      function changeNotificationTtl(ttl) {
+        if (!NOTIFICATION_TTL_VALUES.has(ttl)) ttl = 'now';
+        try {
+          localStorage.setItem(NOTIFICATION_TTL_STORAGE_KEY, ttl);
+        } catch (_) {}
+
+        purgeExpiredReadNotifications();
+        saveNotificationsState();
+        renderNotifications();
+      }
+
+      function markNotificationRead(item, timestamp = Date.now()) {
+        if (!item) return;
+        if (item.status !== 'read') {
+          item.status = 'read';
+          item.readAt = timestamp;
+        } else if (!Number.isFinite(item.readAt)) {
+          item.readAt = Number.isFinite(item.timestamp) ? item.timestamp : timestamp;
+        }
+      }
+
+      function purgeExpiredReadNotifications() {
+        const ttlMs = getNotificationTtlMs();
+        const now = Date.now();
+        const previousLength = notificationsState.length;
+
+        notificationsState = notificationsState.filter((item) => {
+          if (item.status !== 'read') return true;
+
+          const readAt = Number.isFinite(item.readAt)
+            ? item.readAt
+            : Number.isFinite(item.timestamp)
+              ? item.timestamp
+              : now;
+
+          if (!Number.isFinite(item.readAt)) item.readAt = readAt;
+          return ttlMs === 0 ? false : now - readAt < ttlMs;
+        });
+
+        return notificationsState.length !== previousLength;
       }
 
       function testNativeNotification() {
@@ -725,7 +918,8 @@
       function openNotification(notificationId) {
         const item = notificationsState.find((entry) => entry.id === notificationId);
         if (!item) return;
-        item.status = 'read';
+        markNotificationRead(item);
+        purgeExpiredReadNotifications();
         saveNotificationsState();
         renderNotifications();
         openChat(item.serviceId);
@@ -733,8 +927,9 @@
 
       function markAllNotificationsRead() {
         notificationsState.forEach((item) => {
-          item.status = 'read';
+          markNotificationRead(item);
         });
+        purgeExpiredReadNotifications();
         saveNotificationsState();
         renderNotifications();
       }
@@ -844,8 +1039,10 @@
           body: String(body || 'Nowa wiadomość'),
           timestamp: now,
           status: isServiceOpen ? 'read' : 'unread',
+          ...(isServiceOpen ? { readAt: now } : {}),
         });
         notificationsState = notificationsState.slice(0, 500);
+        purgeExpiredReadNotifications();
         saveNotificationsState();
         renderNotifications();
 
@@ -880,11 +1077,12 @@
         let didMarkNotificationsRead = false;
         notificationsState.forEach((item) => {
           if (item.serviceId === id && item.status === 'unread') {
-            item.status = 'read';
+            markNotificationRead(item);
             didMarkNotificationsRead = true;
           }
         });
         if (didMarkNotificationsRead) {
+          purgeExpiredReadNotifications();
           saveNotificationsState();
           renderNotifications();
         }
@@ -1007,6 +1205,9 @@
 
       function changeSidebarPosition(positionClass) {
         document.body.className = positionClass;
+        if (['sidebar-left', 'sidebar-right', 'sidebar-top', 'sidebar-bottom'].includes(positionClass)) {
+          saveAllSettings({ sidebarPosition: positionClass });
+        }
       }
 
       function toggleService(serviceId, isEnabled) {
@@ -1052,6 +1253,8 @@
             showEmptyState();
           }
         }
+
+        saveAllSettings({ services: { [serviceId]: Boolean(isEnabled) } });
       }
 
       function toggleMute(btn) {
@@ -1061,6 +1264,7 @@
             wv.setAudioMuted(isGlobalMuted);
           }
         });
+        saveAllSettings({ muted: isGlobalMuted });
       }
 
       function applyCurrentNotifFilter() {
@@ -1127,7 +1331,18 @@
 
       loadNotificationsState();
       loadSystemNotificationsSetting();
+      loadNotificationTtlSetting();
+      loadAllSettings();
+      purgeExpiredReadNotifications();
+      saveNotificationsState();
       renderNotifications();
+
+      if (notificationCleanupTimer) clearInterval(notificationCleanupTimer);
+      notificationCleanupTimer = setInterval(() => {
+        if (!purgeExpiredReadNotifications()) return;
+        saveNotificationsState();
+        renderNotifications();
+      }, 60 * 1000);
 
       // Ładuj tylko komunikatory zaznaczone jako aktywne.
       for (const serviceId of SERVICE_ORDER) {
@@ -1419,6 +1634,7 @@
         igDmOnlyEnabled = isEnabled;
         lockedReelUrl = null;
         lastKnownUrl = null;
+        saveAllSettings({ igDmOnly: Boolean(isEnabled) });
         if (!igWebview) return;
         igWebview.reload();
       }

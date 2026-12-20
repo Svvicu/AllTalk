@@ -1,8 +1,39 @@
-const { app, BrowserWindow, Notification, ipcMain, session, shell } = require('electron');
+const { app, BrowserWindow, Menu, Notification, Tray, ipcMain, session, shell } = require('electron');
 const path = require('path');
+const fs = require('fs');
 
 let mainWindow = null;
 let menuBarVisible = false;
+let appTray = null;
+let trayEnabled = true;
+let startMinimized = false;
+let isQuitting = false;
+
+const SETTINGS_FILE = path.join(app.getPath('userData'), 'alltalk-settings.json');
+
+function readPersistedSettings() {
+  try {
+    return JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8'));
+  } catch (_) {
+    return {};
+  }
+}
+
+function writePersistedSettings(settings) {
+  try {
+    fs.mkdirSync(path.dirname(SETTINGS_FILE), { recursive: true });
+    fs.writeFileSync(SETTINGS_FILE, JSON.stringify(settings), 'utf8');
+  } catch (error) {
+    console.error('Nie udało się zapisać ustawień AllTalk:', error);
+  }
+}
+
+const initialSettings = readPersistedSettings();
+trayEnabled = initialSettings.tray !== false;
+startMinimized = initialSettings.startMinimized === true;
+if (initialSettings.gpu === false) {
+  app.disableHardwareAcceleration();
+}
 
 const APP_AUMID = 'com.svvicu.alltalk';
 app.setAppUserModelId(APP_AUMID);
@@ -127,6 +158,41 @@ function attachCtrlDToggle(contents) {
   });
 }
 
+function showMainWindow() {
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    createWindow();
+    return;
+  }
+  mainWindow.show();
+  mainWindow.focus();
+}
+
+function createAppTray() {
+  if (appTray || !trayEnabled) return;
+
+  appTray = new Tray(path.join(__dirname, 'images', 'Alltalk_icon.png'));
+  appTray.setToolTip('AllTalk');
+  appTray.setContextMenu(
+    Menu.buildFromTemplate([
+      { label: 'Pokaż AllTalk', click: showMainWindow },
+      {
+        label: 'Zakończ',
+        click: () => {
+          isQuitting = true;
+          app.quit();
+        },
+      },
+    ])
+  );
+  appTray.on('double-click', showMainWindow);
+}
+
+function destroyAppTray() {
+  if (!appTray) return;
+  appTray.destroy();
+  appTray = null;
+}
+
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1280,
@@ -170,13 +236,39 @@ function createWindow() {
   mainWindow.loadFile(path.join(__dirname, 'index.html'));
 
   mainWindow.once('ready-to-show', () => {
-    mainWindow.show();
+    if (!startMinimized) mainWindow.show();
+  });
+
+  mainWindow.on('close', (event) => {
+    if (!isQuitting && trayEnabled) {
+      event.preventDefault();
+      mainWindow.hide();
+    }
   });
 
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
 }
+
+ipcMain.on('set-app-settings', (event, settings) => {
+  if (!settings || typeof settings !== 'object') return;
+
+  writePersistedSettings(settings);
+  trayEnabled = settings.tray !== false;
+  startMinimized = settings.startMinimized === true;
+
+  if (process.platform === 'win32') {
+    app.setLoginItemSettings({
+      openAtLogin: settings.autostart === true,
+      path: app.isPackaged ? process.execPath : process.execPath,
+      args: app.isPackaged ? [] : [app.getAppPath()],
+    });
+  }
+
+  if (trayEnabled) createAppTray();
+  else destroyAppTray();
+});
 
 ipcMain.on('show-native-notification', (event, { title, body, serviceId }) => {
   if (!Notification.isSupported()) return;
@@ -247,6 +339,7 @@ ipcMain.on('test-native-notification', (event) => {
 app.whenReady().then(() => {
   ensureNotificationShortcut();
   configureSession(session.defaultSession);
+  if (trayEnabled) createAppTray();
   app.on('session-created', (ses) => {
     configureSession(ses);
   });
@@ -282,4 +375,8 @@ app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit();
   }
+});
+
+app.on('before-quit', () => {
+  isQuitting = true;
 });
