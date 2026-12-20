@@ -470,6 +470,33 @@ webview.active {
   border: 1px solid var(--border-color);
 }
 
+.setting-row.instagram-dm-setting {
+  max-height: 90px;
+  border-left: 3px solid var(--accent);
+  opacity: 1;
+  transform: translateY(0);
+  overflow: hidden;
+  transition:
+    max-height 0.25s ease,
+    margin 0.25s ease,
+    padding 0.25s ease,
+    border-width 0.25s ease,
+    opacity 0.18s ease,
+    transform 0.25s ease;
+}
+
+.setting-row.instagram-dm-setting.is-hidden {
+  max-height: 0;
+  margin-bottom: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-width: 0;
+  border-left-width: 0;
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+}
+
 .setting-text h3 {
   font-size: 14px;
   font-weight: 600;

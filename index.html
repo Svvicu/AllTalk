@@ -395,8 +395,9 @@
               </div>
 
               <div
-                class="setting-row"
-                style="margin-left: 20px; border-left: 3px solid var(--accent)"
+                id="instagram-dm-setting"
+                class="setting-row instagram-dm-setting"
+                style="margin-left: 20px"
               >
                 <div class="setting-text">
                   <h3>Instagram: Tylko wiadomości (Direct)</h3>
@@ -1210,6 +1211,13 @@
         }
       }
 
+      function setInstagramDmSettingVisible(isVisible) {
+        const setting = document.getElementById('instagram-dm-setting');
+        if (!setting) return;
+        setting.classList.toggle('is-hidden', !isVisible);
+        setting.setAttribute('aria-hidden', String(!isVisible));
+      }
+
       function toggleService(serviceId, isEnabled) {
         const btn = document.getElementById('btn-' + serviceId);
         const statusBadge = document.getElementById('status-' + serviceId);
@@ -1217,6 +1225,9 @@
 
         if (btn) {
           btn.classList.toggle('hidden', !isEnabled);
+        }
+        if (serviceId === 'instagram') {
+          setInstagramDmSettingVisible(isEnabled);
         }
         if (statusBadge) {
           statusBadge.textContent = isEnabled ? 'Zalogowano' : 'Nieaktywny';
